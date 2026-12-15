@@ -1,0 +1,19 @@
+# 运行日志不提交，占位保留
+logs/*
+!logs/.gitkeep
+!logs/README.md
+
+# 嵌套产品仓库，不收进底座提交
+products/*
+!products/README.md
+
+# 写出的壳
+var/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+*.sqlite
+*.sqlite3
