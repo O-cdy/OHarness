@@ -17,3 +17,6 @@ __pycache__/
 .env
 *.sqlite
 *.sqlite3
+
+# 立项草稿，不进底座提交
+.oharness/

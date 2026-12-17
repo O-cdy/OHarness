@@ -181,6 +181,44 @@ def load_products(root: Path | None = None) -> list[dict]:
     return found
 
 
+SAMPLE_LABEL = "examples/sample-product"
+
+
+def check_sample(root: Path) -> list[str]:
+    sample_dir = root / "examples" / "sample-product"
+    if not sample_dir.is_dir():
+        return [f"{SAMPLE_LABEL} is missing"]
+    manifest = sample_dir / "product.json"
+    if not manifest.is_file():
+        return [f"{SAMPLE_LABEL}: product.json is missing"]
+    record, parse_error = read_product_record(manifest, SAMPLE_LABEL)
+    if parse_error:
+        return [parse_error]
+    if not isinstance(record, dict):
+        return [f"{SAMPLE_LABEL}: product.json is not an object"]
+    validator = Draft202012Validator(schema())
+    errors = [
+        f"{SAMPLE_LABEL}: {exc.message}"
+        for exc in validator.iter_errors(record)
+    ]
+    name = record.get("name")
+    if isinstance(name, str) and not name.strip():
+        errors.append(f"{SAMPLE_LABEL}: name is empty")
+    entry = record.get("entry")
+    pattern = schema()["properties"]["entry"]["pattern"]
+    if isinstance(entry, str):
+        if not entry_allowed(entry, pattern):
+            errors.append(f"{SAMPLE_LABEL}: entry is not inside the product root")
+        else:
+            target = (sample_dir / entry).resolve()
+            if not target.is_relative_to(sample_dir.resolve()) or not target.is_file():
+                errors.append(f"{SAMPLE_LABEL}: entry file is missing")
+    icon = record.get("icon")
+    if isinstance(icon, str) and icon not in KNOWN_ICONS:
+        errors.append(f"{SAMPLE_LABEL}: icon {icon} is not registered")
+    return errors
+
+
 def check_example(root: Path) -> list[str]:
     example = root / "packages" / "contract" / "example.json"
     if not example.is_file():
@@ -213,6 +251,7 @@ def main() -> int:
     errors.extend(check_schema_rules())
     errors.extend(check_known_icons(root))
     errors.extend(check_example(root))
+    errors.extend(check_sample(root))
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
