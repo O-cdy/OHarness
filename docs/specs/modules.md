@@ -9,7 +9,8 @@
 - 底座挂载：契约在 [packages/contract/](../../packages/contract/)，条款在 [product-mount.md](product-mount.md)。改字段集合、图标名单或默认显示时，改这两处和 [tools/check_products.py](../../tools/check_products.py)。
 - 壳与产品页：结果在 [product-architecture.md](product-architecture.md) 的「壳与产品页」。消息和回退在 [shell-layout.md](shell-layout.md)。
 - 产品内部登记：各产品自己的展示页。底座不检查产品内部。
-- 视觉候选：[packages/design-tokens/tokens.json](../../packages/design-tokens/tokens.json) 与 [visual-standard.md](visual-standard.md)。状态仍是未采纳。
+- 视觉令牌：[packages/design-tokens/](../../packages/design-tokens/) 与 [visual-standard.md](visual-standard.md)。状态为已采纳；产品 chrome 应引用 `tokens.css`。
+- 共用顶栏：[packages/shared-ui/](../../packages/shared-ui/) 提供图标与 `oh-topbar`。产品可静态同步到自身 `vendor`。
 - 系统级设置、产品级设置、产品运营后台：正文在 [shell-layout.md](shell-layout.md)。运营实现留在各产品。
 - 平台管理：宪法第 4、5 条，[admin/README.md](../../admin/README.md) 与 [auth/README.md](../../auth/README.md)。本阶段不实现。
 - 起步样例：`examples/sample-product/`。检查在 [tools/check_products.py](../../tools/check_products.py) 的 `check_sample`。挂载步骤在 [add-product.md](../playbooks/add-product.md)。它不出现在侧栏。
@@ -19,7 +20,7 @@
 - `src/` 只放产品侧栏、登记扫描，以及把当前产品放进内容区。产品侧栏的结构和展示只在底座壳。
 - 系统偏好的键和读取规则由底座定义。产品提供外观或语言切换时，壳和产品页按同一约定读取。产品自己的布局、更新日志和筛选键留在产品命名空间。
 - 每个产品仓库放自己的展示页、运营后台、数据库和流水线。新闻的本机控制台仍在新闻产品内，端口 8766，这是新闻的例子。
-- `admin/`、`auth/`、`packages/shared-ui/` 有位置，本阶段不实现。
+- `admin/`、`auth/` 有位置，本阶段不实现页面。`packages/shared-ui/` 本阶段已提供最小顶栏与图标。
 
 通过：底座代码不读写某个产品的表结构。产品展示页不包含产品侧栏的标记。有外观切换的产品先读 `platform-theme`，没有再读旧的主题键。固定外观的产品不必读。
 

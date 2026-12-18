@@ -1,9 +1,15 @@
 # 设计令牌
 
-状态：候选，未采纳。数值在 [tokens.json](tokens.json)，`status` 为 `candidate`。
+状态：**已采纳**（`tokens.json` 中 `status: adopted`）。数值在 [tokens.json](tokens.json)，可直接引用的 CSS 在 [tokens.css](tokens.css)。
 
-这些值是从新闻阅读页现在的外壳样式里记下来的，用来对照，不是已经生效的跨产品标准。`docs/specs/visual-standard.md` 把状态改成已采纳之前，不要把这份文件写进产品展示页。
+跨产品外壳与顶栏 chrome 使用本令牌的浅/深色板（方案 B）。新闻卡的标签位置与业务布局仍归产品，不因本文件单独改新闻卡。
 
-字号阶梯只覆盖外壳：侧栏名称 14px，次要文字 12px，正文 16px。边框宽度是 1px，颜色用令牌里的 `line`。侧栏展开后名称在图标右侧，宽度取 52px 和「最长已启用产品名的 scrollWidth 再加 42px」里较大的那个。名称只占侧栏列，不浮到内容区上。
+## 引用
 
-新闻卡的标签位置和样式不在这里改。卡片、筛选和 KPI 的字号仍归产品。
+- 产品页：`<link rel="stylesheet" href="…/tokens.css" />`，并在首帧脚本设置 `html[data-theme]`（`light` | `dark` | `system`）。
+- `tokens.css` 同时设置 `color-scheme`，避免 Windows Chrome 下原生 `<select>` 弹层白底。
+- 壳内联变量应与 light/dark 色值保持一致；以本包为权威来源。
+
+## 字号与侧栏
+
+字号阶梯只覆盖外壳：侧栏名称 14px，次要文字 12px，正文 16px。边框 1px，颜色用 `line`。顶栏高度 48px，图标按钮 32×32，`stroke-width: 1.7`。

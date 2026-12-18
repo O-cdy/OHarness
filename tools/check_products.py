@@ -11,7 +11,7 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 
 FORBIDDEN_ENTRY_TEXT = ("OHarness", "Global News Central")
-KNOWN_ICONS = ("news",)
+KNOWN_ICONS = ("news", "shop-intel")
 PASS_SAMPLES = ("var/board.html", "index.html", "dist/app.html")
 FAIL_SAMPLES = (
     "/var/board.html",
@@ -50,7 +50,7 @@ def shell_icon_names(root: Path) -> set[str]:
     match = re.search(r"const ICONS = \{([\s\S]*?)\};", text)
     if not match:
         return set()
-    return set(re.findall(r"^\s*([A-Za-z0-9_-]+)\s*:", match.group(1), re.M))
+    return set(re.findall(r"^\s*[\"']?([A-Za-z0-9_-]+)[\"']?\s*:", match.group(1), re.M))
 
 
 def check_known_icons(root: Path) -> list[str]:
