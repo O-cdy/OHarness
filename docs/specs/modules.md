@@ -12,6 +12,7 @@
 - 视觉候选：[packages/design-tokens/tokens.json](../../packages/design-tokens/tokens.json) 与 [visual-standard.md](visual-standard.md)。状态仍是未采纳。
 - 系统级设置、产品级设置、产品运营后台：正文在 [shell-layout.md](shell-layout.md)。运营实现留在各产品。
 - 平台管理：宪法第 4、5 条，[admin/README.md](../../admin/README.md) 与 [auth/README.md](../../auth/README.md)。本阶段不实现。
+- 起步样例：`examples/sample-product/`。检查在 [tools/check_products.py](../../tools/check_products.py) 的 `check_sample`。挂载步骤在 [add-product.md](../playbooks/add-product.md)。它不出现在侧栏。
 
 ## 模块化
 
@@ -36,7 +37,7 @@
 
 两层分开。新增一个页内区块时，不改其他区块和布局核心。新闻页的现状是把页内登记在写出时内联进同一份 HTML，这是新闻的实现。产品之间只看登记记录的 `enabled`。底座不提供运行时插件加载。
 
-新增产品只交项目根的 `product.json` 和一份静态 `entry`，再重新写出壳。不改壳里的产品列表代码。打开壳不会重新扫描 `products/`。
+新增产品从 `examples/sample-product/` 整目录复制，再改自己的登记，重新写出壳。不改壳里的产品列表代码。打开壳不会重新扫描 `products/`。
 
 通过：`enabled` 为假时，重新写出壳后侧栏没有入口，已经导出的静态页仍能单独打开。加一个页内区块后，已有区块仍按原样工作。
 

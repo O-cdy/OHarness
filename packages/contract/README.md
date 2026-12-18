@@ -2,7 +2,7 @@
 
 本目录是产品可以引用的定义。给人看的条款在 `docs/specs/product-mount.md`，这里不重写那些条款。
 
-一条产品记录只有六个字段：`id`、`name`、`icon`、`enabled`、`entry`、`version`。定义见 `product.schema.json`。`example.json` 只证明记录的形状，不参与挂载，底座也不靠它查找产品。
+一条产品记录只有六个字段：`id`、`name`、`icon`、`enabled`、`entry`、`version`。定义见 `product.schema.json`。`example.json` 只证明记录的形状，不参与挂载，底座也不靠它查找产品。可打开的起步样例不在本目录。
 
 活记录放在每个产品自己的项目根，文件名是 `product.json`。底座扫描 `products/` 的直接子目录，读到 `id` 后把该目录当作产品项目根。
 

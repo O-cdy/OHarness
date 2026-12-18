@@ -8,14 +8,14 @@
 - `entry` 是产品项目根内的相对路径。新闻产品是 `var/board.html`。
 - 拿掉其中任意一个字段后，schema 不再接受这条记录。绝对路径、盘符、`..`、上一层目录和旧文件夹路径也不能通过。
 - `packages/contract/` 下的说明、schema 和示例都不出现底座的项目名称。
-- `packages/contract/example.json` 只证明形状，不参与挂载。没有未命名产品的入口。
+- `packages/contract/example.json` 只证明形状，不参与挂载。`examples/sample-product/` 是另一条固定路径上的起步样例，检查会核对它的登记和入口文件，不参与挂载。没有未命名业务产品的入口。
 
 ## 目录
 
 - 底座仓库是自己的 git 根。产品在 `products/` 下，各自也是 git 根。底座不把产品源码收进自己的提交。
-- 新闻产品在 `products/global-news-central/`。没有第二个产品目录。
+- 新闻产品在 `products/global-news-central/`。没有第二个业务目录。
 - 文件夹名使用 `specs`、`playbooks`、`adr`、`contract`、`design-tokens`。不用「规范」或「经验」做文件夹名。
-- `admin/`、`auth/`、`packages/shared-ui/` 只有预留说明。`tools/check_products.py` 只检查登记，不加载产品脚本。`logs/` 的占位会被跟踪，日志内容不会。
+- `admin/`、`auth/`、`packages/shared-ui/` 只有预留说明。`tools/check_products.py` 检查业务产品登记，也核对 `examples/sample-product/`，不加载产品脚本。`logs/` 的占位会被跟踪，日志内容不会。
 
 ## 新闻产品
 
@@ -39,7 +39,7 @@
 - [product-architecture.md](product-architecture.md) 存在。要求按结果写，并写明适用条件。
 - [add-product.md](../playbooks/add-product.md) 在挂载步骤之前有「建立产品内部结构」，链接那一篇，并附自查项。本阶段没有新增 playbook 文件。
 - 谁为准，以及新闻仓以后再对齐的待办，写在 [0003](../adr/0003-product-architecture.md)。
-- 没有第二个产品目录，也没有脚手架。
+- 已有 `examples/sample-product/`。没有生成器。`products/` 下没有第二个业务目录。
 
 ## 开工前收尾
 

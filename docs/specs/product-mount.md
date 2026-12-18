@@ -4,7 +4,7 @@
 
 ## 1. 产品登记
 
-一条记录有且只有 `id`、`name`、`icon`、`enabled`、`entry`、`version`。`id` 稳定，不随显示名改变。侧栏只显示已登记且启用的产品。没有登记的产品不得出现入口。名称还没定的产品不要先写一条记录。
+一条记录有且只有 `id`、`name`、`icon`、`enabled`、`entry`、`version`。`id` 稳定，不随显示名改变。侧栏只显示已登记且启用的产品。没有登记的产品不得出现入口。名称还没定的产品不要先写一条记录。`examples/sample-product/product.json` 不在扫描目录里，复制到 `products/` 的直接子目录之后才参与挂载。
 
 `entry` 是产品项目根内的相对路径。底座扫描 `products/` 的直接子目录，用项目根里的 `product.json` 认定 `id`，再把 `entry` 接到这个根上。字段规则见 [product.schema.json](../../packages/contract/product.schema.json)，这里不抄正则。`entry` 不是脚本地址。
 

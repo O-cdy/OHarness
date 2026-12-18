@@ -14,7 +14,7 @@ python tools/check_products.py
 python src/write_shell.py
 ```
 
-`write_shell.py` 扫描 `products/` 的直接子目录，把启用的登记内联进壳，写出 `var/shell.html`。打开壳不会再扫描。
+`write_shell.py` 扫描 `products/` 的直接子目录，把启用的登记内联进壳，写出 `var/shell.html`。打开壳不会再扫描。检查还会核对 `examples/sample-product/product.json` 和它的入口文件；这份样例不计入 `products N`，写出壳也不扫描它。
 
 然后任选一种打开方式：
 

@@ -42,7 +42,7 @@
 
 写入只写平台键。不删除、不改写旧键。不碰产品的布局、已读和更新日志记录。
 
-壳在画出侧栏之前设置 `data-theme`。语言变化时更新文档标题和收缩按钮的文字。收缩按钮中文是「展开侧栏」「收起侧栏」，英文是 Expand sidebar、Collapse sidebar。产品按钮的 `title` 和 `aria-label` 用登记名。
+壳在画出侧栏之前设置 `data-theme`。文档标题随当前产品，有产品时是 `OHarness - ` 加上登记名，没有产品时是 `OHarness`。语言变化不把它改回固定词，只更新收缩按钮的文字。收缩按钮中文是「展开侧栏」「收起侧栏」，英文是 Expand sidebar、Collapse sidebar。产品按钮的 `title` 和 `aria-label` 用登记名。
 
 ## 4. 壳和产品页怎么同步
 

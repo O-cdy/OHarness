@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>产品</title>
+<title>OHarness</title>
 <script>
 try {
   var earlyTheme = localStorage.getItem("platform-theme");
@@ -76,7 +76,7 @@ try {
   </aside>
   <div class="product-pane">
     <div class="rail-mask" id="rail-mask"></div>
-    <iframe class="product-frame" id="product-frame" title="产品"></iframe>
+    <iframe class="product-frame" id="product-frame" title="OHarness"></iframe>
   </div>
 </div>
 <script>
@@ -120,6 +120,11 @@ function desktopCollapsed() {
   return readSavedRail() === "collapsed";
 }
 let overlayOpen = false;
+let activeProduct = null;
+function applyDocumentTitle() {
+  const name = activeProduct && String(activeProduct.name || "").trim();
+  document.title = name ? "OHarness - " + name : "OHarness";
+}
 function pack() {
   return COPY[readLocale()] || COPY.zh;
 }
@@ -131,9 +136,9 @@ function applyLocale() {
   const locale = readLocale();
   const text = COPY[locale] || COPY.zh;
   document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
-  document.title = text.title;
+  applyDocumentTitle();
   const frame = document.getElementById("product-frame");
-  if (frame && !frame.getAttribute("data-product")) frame.title = text.frame;
+  if (frame && !frame.getAttribute("data-product")) frame.title = "OHarness";
   const toggle = document.getElementById("platform-expand");
   const shell = document.getElementById("shell");
   if (!toggle || !shell) return;
@@ -201,6 +206,8 @@ function closeOverlay() {
   document.getElementById("platform-expand").focus();
 }
 function showProduct(product) {
+  activeProduct = product;
+  applyDocumentTitle();
   const frame = document.getElementById("product-frame");
   frame.title = product.name;
   frame.setAttribute("data-product", product.id);
