@@ -46,7 +46,7 @@
 
 ## 4. 壳和产品页怎么同步
 
-同一来源时听 `storage` 事件。同一页里的壳和内容区再用 `postMessage`。消息是 `{ source: "platform-preference", key, value }`。`key` 只允许 `platform-theme` 和 `platform-locale`。壳确认消息来自当前内容区窗口后才应用。壳不读取内容区的文档对象。
+同一来源时听 `storage` 事件。同一页里的壳和内容区再用 `postMessage`。消息是 `{ source: "platform-preference", key, value }`。`key` 只允许 `platform-theme` 和 `platform-locale`。发送目标用 `"*"`（跨端口本机服务与 `file://` 需要）；壳确认 `event.source` 是当前内容区窗口后才应用，产品确认来源是 `window.parent`。不要用 `window.location.origin` 当 targetOrigin。壳不读取内容区的文档对象。连接页跳转到本机服务后，依赖内容区 `load` 再推一次已存偏好（见 [ADR 0008](../adr/0008-static-entry-live-redirect.md)）。
 
 从底座根用 HTTP 打开时，顶栏写入平台键后，壳靠 `storage` 事件和 `postMessage` 更新侧栏。
 

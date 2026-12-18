@@ -23,6 +23,8 @@ python src/write_shell.py
 
 单独打开产品 `entry` 时没有产品侧栏。新闻产品是 `products/global-news-central/var/board.html`。
 
+`service` 产品（如 shop-intel）的 `entry` 仍是静态连接页：服务在 `127.0.0.1:8767` 时，侧栏点入会在同一 iframe 跳到服务；停机则见降级说明。改完产品图标或登记后必须重跑 `write_shell.py`，否则 `var/shell.html` 可能仍是旧图标。
+
 `var/` 被忽略。克隆底座之后要重新执行 `python src/write_shell.py`。
 
 ## 登记变化

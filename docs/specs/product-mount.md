@@ -6,7 +6,9 @@
 
 一条记录有且只有 `id`、`name`、`icon`、`enabled`、`entry`、`version`。`id` 稳定，不随显示名改变。侧栏只显示已登记且启用的产品。没有登记的产品不得出现入口。名称还没定的产品不要先写一条记录。`examples/sample-product/product.json` 不在扫描目录里，复制到 `products/` 的直接子目录之后才参与挂载。
 
-`entry` 是产品项目根内的相对路径。底座扫描 `products/` 的直接子目录，用项目根里的 `product.json` 认定 `id`，再把 `entry` 接到这个根上。字段规则见 [product.schema.json](../../packages/contract/product.schema.json)，这里不抄正则。`entry` 不是脚本地址。
+`entry` 是产品项目根内的相对路径。底座扫描 `products/` 的直接子目录，用项目根里的 `product.json` 认定 `id`，再把 `entry` 接到这个根上。字段规则见 [product.schema.json](../../packages/contract/product.schema.json)，这里不抄正则。`entry` 不是脚本地址，也不得写成 `http://` / `https://`。
+
+`service` 产品若需从侧栏直达本机服务：仍挂静态 `entry`；该页可按 [ADR 0008](../adr/0008-static-entry-live-redirect.md) 探活后在**同一 iframe** 内 `location.replace` 到本机端口。禁止在产品页内再套一层指向服务的 iframe。
 
 `icon` 是侧栏已经画出的名字，不是图形本身。现在可用的名字是 `news` 与 `shop-intel`。未知名字整次检查失败，并指出目录和那个名字。要增加一个名字，同时改壳里的图形、检查脚本的允许名单和本条名单。
 
