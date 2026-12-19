@@ -36,7 +36,7 @@
 - `platform-locale`：`zh` 或 `en`。产品顶栏的语言按钮写入。
 - `platform-rail`：`collapsed` 或 `expanded`。底座壳的收缩按钮写入。
 
-`platform-locale` 为 `zh` 时，`html lang` 是 `zh-CN`；为 `en` 时是 `en`。产品登记名不翻译。新闻产品的名称仍是 Global News Central。
+`platform-locale` 为 `zh` 时，`html lang` 是 `zh-CN`；为 `en` 时是 `en`。产品登记名不翻译。新闻产品的名称仍是 Intelligence Central。
 
 读取时先看平台键。没有再用旧键：`news-board-theme`、`news-board-ui-lang`、`product-rail`。都没有时，主题是 `system`，语言是 `zh`。`platform-rail` 只表示桌面列是展开还是收缩。没有保存过时，视口宽度小于 901 侧栏收缩，否则展开。窄屏打开时总是先收缩；窄屏浮层的打开和收起不写入这个键。
 
@@ -78,6 +78,6 @@
 
 侧栏不放外观、语言、设置、账号或运营后台。
 
-通过：展开后一次看全 Global News Central；选中、悬停、焦点三者能分开；深色时侧栏和内容区都是深色，浅色时都是浅色。
+通过：展开后一次看全 Intelligence Central；选中、悬停、焦点三者能分开；深色时侧栏和内容区都是深色，浅色时都是浅色。
 
 不通过：图标在上、名称在下；名称 11px；用省略号；窄屏展开把内容区挤窄；产品页改侧栏列宽。

@@ -91,7 +91,7 @@ export function mountOhTopbar(root, opts = {}) {
 
   // Left: brand + optional project + view seg
   if (opts.brandText !== false) {
-    left.appendChild(el("strong", { className: "oh-topbar__brand", text: opts.brandText || "shop-intel" }));
+    left.appendChild(el("strong", { className: "oh-topbar__brand", text: opts.brandText || "Ecommerce Center" }));
   }
   if (mode !== "export" && opts.projectSelect) {
     left.appendChild(opts.projectSelect);
