@@ -17,6 +17,13 @@ __pycache__/
 .env
 *.sqlite
 *.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.bak
+backups/
+*.log
+model-keys.json
+overlay.json
 
 # 立项草稿，不进底座提交
 .oharness/
