@@ -8,15 +8,40 @@ import shutil
 import sys
 from pathlib import Path
 
-MODULE_ORDER = ("icons.js", "i18n.js", "topbar.js")
-CSS_ORDER = ("tokens.css", "layout.css", "topbar.css", "primitives.css")
+MODULE_ORDER = (
+    "icons.js",
+    "i18n.js",
+    "topbar.js",
+    "delta-badge.js",
+    "info-tip.js",
+    "pagination-bar.js",
+)
+CSS_ORDER = (
+    "tokens.css",
+    "layout.css",
+    "topbar.css",
+    "primitives.css",
+    "kpi-card.css",
+    "rank-list.css",
+    "delta-badge.css",
+    "info-tip.css",
+    "pagination-bar.css",
+)
 SERVICE_FILES = (
     "icons.js",
     "i18n.js",
     "topbar.js",
+    "delta-badge.js",
+    "info-tip.js",
+    "pagination-bar.js",
     "layout.css",
     "topbar.css",
     "primitives.css",
+    "kpi-card.css",
+    "rank-list.css",
+    "delta-badge.css",
+    "info-tip.css",
+    "pagination-bar.css",
 )
 FORBIDDEN = (
     (re.compile(r"\bimport\s*\("), "dynamic import()"),
@@ -43,6 +68,11 @@ PUBLIC_API = (
     "readTheme",
     "readLocale",
     "isEmbedded",
+    "formatDeltaBadge",
+    "renderDeltaBadge",
+    "mountInfoTip",
+    "setInfoTipText",
+    "renderPaginationBar",
 )
 
 
@@ -224,6 +254,11 @@ def pack_css(root: Path) -> str:
         "layout.css": shared_dir(root) / "layout.css",
         "topbar.css": shared_dir(root) / "topbar.css",
         "primitives.css": shared_dir(root) / "primitives.css",
+        "kpi-card.css": shared_dir(root) / "kpi-card.css",
+        "rank-list.css": shared_dir(root) / "rank-list.css",
+        "delta-badge.css": shared_dir(root) / "delta-badge.css",
+        "info-tip.css": shared_dir(root) / "info-tip.css",
+        "pagination-bar.css": shared_dir(root) / "pagination-bar.css",
     }
     for name in CSS_ORDER:
         path = mapping[name]

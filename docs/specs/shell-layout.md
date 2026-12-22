@@ -99,3 +99,15 @@
 通过：单屏大屏页面本身不出现纵向滚动。声明了内部滚动的列表页，大屏外框仍锁在一屏内。窄屏可以整页纵向滚动。两套现有 `data-layout` 写法都还能用。
 
 不通过：把所有产品页规定成必须可滚；改掉新闻页现有的 `data-layout` 写法；大屏出现横向滚动。
+
+## 7. 看板原语
+
+KPI 卡、排行、变化量、说明气泡和分页的实现在 `packages/shared-ui/`。数值与对比度见 [visual-standard.md](visual-standard.md)。
+
+- `.oh-kpi-card`：标题行预留说明气泡位；副行最多 3 项且单行防溢出；右侧视觉槽 `88px × 44px`。
+- `.oh-rank-list`：左标题，右上可选变化量列头；桌面双列 1–5 / 6–10，窄屏单列；主值加粗右对齐，变化量列最小宽 `44px`，间距 `8px`。
+- `formatDeltaBadge`：`format` 为 `pp` / `percent` / `count`，`polarity` 为 `neutral-down` / `good-up` / `good-down`。`|Δ| < 0.1`、无上期、或分母 `< 10` 时输出 `—`。不输出 `+0.0pp`、`-0.0pp`、「新增」或「持平」。
+- `.oh-infotip`：`ⓘ` 触发；桌面悬停、触屏点击切换、`Esc` 关闭、`aria-describedby`，贴近视口边缘时翻转。
+- `.oh-pagination-bar`：分页唯一真源。可选 `leftSlot` 在宽度 `< 600px` 隐藏；右侧每页条数 + `第 X/Y 页`；默认编号页码，窄屏紧凑翻页。admin-kit 的 `renderPagination` 只转发到这一处。
+
+Service 页若使用分页，须加载 `pagination-bar.css` 与 `pagination-bar.js`，或由已内联的统一 CSS/JS 入口带上这两份资产。

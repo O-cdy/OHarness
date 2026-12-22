@@ -58,6 +58,8 @@ def check_page(path):
         fail(path.name + " does not mount the static shared assets")
     if path.name == "index.html" and "platform-locale" not in page:
         fail("index.html should read platform-locale")
+    if path.name == "index.html" and ("renderPaginationBar" not in page or "mountInfoTip" not in page):
+        fail("index.html should mount the shared pagination and info-tip samples")
     if path.name == "export.html" and 'mode: "export"' not in page:
         fail("export.html is missing mode export")
 

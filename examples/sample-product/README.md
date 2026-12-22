@@ -2,7 +2,7 @@
 
 这是底座里的起步样例，不是侧栏里的业务产品。单独打开 `index.html` 时没有产品侧栏，页面铺满自己的视口。内容高出视口时可以向下滚，不能横向滚。挂进壳之后，产品侧栏只由底座绘制，这一页不再画侧栏。正式壳不挂载这份样例；视觉验收只用临时测试壳，跑完即删。
 
-这一页挂载 `vendor/oh/` 里的 static 共享产物，演示副标题、项目胶囊、主题和语言。`export.html` 是 `mode: "export"` 态。`file://` 打开这两页都不从网络加载脚本。
+这一页挂载 `vendor/oh/` 里的 static 共享产物，演示副标题、项目胶囊、主题和语言。KPI、排行、变化量、说明气泡和分页契约见底座 `docs/specs/shell-layout.md`。`export.html` 是 `mode: "export"` 态。`file://` 打开这两页都不从网络加载脚本。
 
 复制到 `products/` 下的新目录之后，先改 `product.json` 的 `id`、`name`、`version`。需要时再改 `icon`、`entry`、`subtitle`、`admin_entry` 和 `order`。占位 `id` 不能留到挂载。两个复制结果都留着 `sample` 时，重复 `id` 会让整次检查失败。`entry` 仍是新产品项目根内的相对路径。
 

@@ -31,6 +31,8 @@ try {
   <p>这是复制用的起步样例。单独打开时，页面铺满自己的视口，不为产品侧栏留空。内容高出视口时可以向下滚，不能横向滚。</p>
   <p><a class="sample-export" href="export.html">打开外发视图</a></p>
   <p><button type="button" id="sample-admin">打开管理后台</button></p>
+  <p class="sample-tip-row"><span>样例说明</span><span id="sample-tip"></span></p>
+  <div id="sample-pager" class="oh-pagination-bar"></div>
 </main>
 <script src="vendor/oh/oh-shared.iife.js"></script>
 <script>
@@ -50,6 +52,18 @@ try {
     onRefresh: function () { location.reload(); },
     exportHref: "export.html",
     adminHref: "../../admin/index.html"
+  });
+  Shared.mountInfoTip(document.getElementById("sample-tip"), {
+    text: "这是最小说明气泡样例。",
+    label: "说明"
+  });
+  Shared.renderPaginationBar(document.getElementById("sample-pager"), {
+    total: 42,
+    limit: 10,
+    offset: 0,
+    sizes: [10, 20],
+    locale: "zh",
+    onChange: function () {}
   });
   document.getElementById("sample-admin").onclick = function () {
     if (window.parent !== window) {

@@ -12,4 +12,4 @@
 
 ## 字号与侧栏
 
-字号阶梯只覆盖外壳：品牌 14px / 650，副标题 12px，正文 13px，KPI 22px。侧栏名称仍是 14px。边框 1px，颜色用 `--oh-line`。顶栏高度 48px，图标按钮 32×32，`stroke-width: 1.7`。侧栏收缩宽度 `--oh-rail-collapsed-w: 56px`。展开宽度仍由壳按最长名称实测，`--oh-rail-expanded-w: 220px` 只作参考上限。顶栏与画布留白级联见 [docs/specs/visual-standard.md](../../docs/specs/visual-standard.md)，画布原语见 [docs/specs/shell-layout.md](../../docs/specs/shell-layout.md)。壳由写出步骤内联本文件，不再自带一份色板。
+字号、数字原语和变化量色以 [docs/specs/visual-standard.md](../../docs/specs/visual-standard.md) 为准，这里不抄像素。画布原语见 [docs/specs/shell-layout.md](../../docs/specs/shell-layout.md)。壳由写出步骤内联本文件，不再自带一份色板。

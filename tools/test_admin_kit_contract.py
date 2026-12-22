@@ -28,13 +28,16 @@ def test_format_user_error_hides_internal_text():
 def test_table_and_pagination_contract():
     table = (SRC / "table.js").read_text(encoding="utf-8")
     pager = (SRC / "pagination.js").read_text(encoding="utf-8")
+    shared = (ROOT / "packages" / "shared-ui" / "pagination-bar.js").read_text(encoding="utf-8")
     css = (SRC / "page-frame.css").read_text(encoding="utf-8")
     assert "export function bindTableSelection" in table
     assert "aria-label" in table
     assert "export function syncBatchBar" in table
     assert "export function renderRowActions" in table
-    assert "root.hidden = true" in pager
-    assert "oh-ak-btn" in pager
+    assert "export function renderPagination" in pager
+    assert "OHShared.renderPaginationBar" in pager
+    assert "pbRoot.hidden = true" in shared
+    assert "oh-ak-btn" in shared
     assert "min-height: 32px" in css
     assert "aria-pressed" in css
     assert ".oh-ak-table" in css

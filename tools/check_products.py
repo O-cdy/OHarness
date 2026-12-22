@@ -16,9 +16,20 @@ import sync_shared_ui
 
 FORBIDDEN_ENTRY_TEXT = ("OHarness", "Global News Central")
 OH_OVERRIDE_RE = re.compile(
-    r"\.(?:oh-topbar|oh-icon-btn|oh-prefs|oh-overflow|oh-project|oh-seg|oh-segmented|oh-density-seg|oh-pill|oh-card|oh-table|oh-field|oh-btn|oh-toast|oh-board-canvas|oh-admin-canvas|oh-full-bleed)(?:[_-][A-Za-z0-9_-]+)?\b"
+    r"\.(?:oh-topbar|oh-icon-btn|oh-prefs|oh-overflow|oh-project|oh-seg|oh-segmented|oh-density-seg|oh-pill|oh-card|oh-table|oh-field|oh-btn|oh-toast|oh-board-canvas|oh-admin-canvas|oh-full-bleed|oh-kpi-card|oh-kpi-label|oh-kpi-value|oh-kpi-hint|oh-kpi-visual|oh-rank-list|oh-rank-row|oh-rank-value|oh-delta-badge|oh-infotip|oh-pagination-bar|oh-pager-inner)(?:[_-][A-Za-z0-9_-]+)?\b"
 )
-SHARED_CSS_NAMES = {"layout.css", "oh-shared.css", "topbar.css", "primitives.css", "tokens.css"}
+SHARED_CSS_NAMES = {
+    "layout.css",
+    "oh-shared.css",
+    "topbar.css",
+    "primitives.css",
+    "tokens.css",
+    "kpi-card.css",
+    "rank-list.css",
+    "delta-badge.css",
+    "info-tip.css",
+    "pagination-bar.css",
+}
 CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
 PASS_SAMPLES = ("var/board.html", "index.html", "dist/app.html")
 FAIL_SAMPLES = (

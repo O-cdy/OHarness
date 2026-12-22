@@ -216,6 +216,105 @@ def inspect_target(report, page, frame, label: str, shots: list[str], *, require
         news_h = frame.evaluate("() => { const n = document.querySelector('#news-view'); return n ? n.getBoundingClientRect().height : 0; }")
         record(report, f"{label}:news-view", news_h > 0, news_h, True)
         metrics["newsH"] = news_h
+        polish = frame.evaluate(
+            """() => {
+              const topicLabel = ((document.getElementById('topic-kpi-label') || {}).textContent || '').trim();
+              const topicValue = ((document.getElementById('topic-kpi-value') || {}).textContent || '').trim();
+              const topicRest = ((document.getElementById('topic-kpi-rest') || {}).textContent || '').trim();
+              const rank = ((document.getElementById('ranking') || {}).innerText || '');
+              return {
+                topicLabel, topicValue, topicRest,
+                unlabeledTitle: topicLabel === '未标注' || topicLabel === 'Untagged',
+                emptyValue: !topicValue || topicValue === 'undefined',
+                zeroShare: /\\b0%/.test(topicRest),
+                badDelta: /新增|持平|\\+0\\.0pp|-0\\.0pp|\\bNew\\b|\\bFlat\\b/.test(rank),
+                topicName: ((document.querySelector('#topic-kpi-value .kpi-topic-name') || {}).textContent || '').trim(),
+                topicNameW: (() => { const n = document.querySelector('#topic-kpi-value .kpi-topic-name'); return n ? n.getBoundingClientRect().width : 0; })(),
+                tip: Boolean(document.querySelector('#count-tip .oh-infotip-btn, #topic-tip .oh-infotip-btn'))
+              };
+            }"""
+        )
+        record(report, f"{label}:topic-not-untagged", not polish.get("unlabeledTitle") and not polish.get("emptyValue"), polish, True)
+        record(report, f"{label}:topic-rest", not polish.get("zeroShare"), polish, True)
+        record(report, f"{label}:rank-delta", not polish.get("badDelta"), polish, True)
+        kpi_visible = frame.evaluate(
+            """() => [...document.querySelectorAll('.oh-kpi-card')].some(card => {
+              const r = card.getBoundingClientRect();
+              return r.width > 0 && r.height > 0;
+            })"""
+        )
+        if not kpi_visible:
+            glance_btn = frame.query_selector("button[data-pane='glance']")
+            if glance_btn and glance_btn.is_visible():
+                glance_btn.click()
+                frame.wait_for_timeout(120)
+        topic_name = frame.evaluate(
+            """() => {
+              const node = document.querySelector('#topic-kpi-value .kpi-topic-name');
+              return {
+                topicName: ((node || {}).textContent || '').trim(),
+                topicNameW: node ? node.getBoundingClientRect().width : 0,
+                topicRest: ((document.getElementById('topic-kpi-rest') || {}).textContent || '').trim()
+              };
+            }"""
+        )
+        if topic_name.get("topicRest") and "暂无已标注议题" not in topic_name.get("topicRest") and "No labeled topics yet" not in topic_name.get("topicRest"):
+            record(report, f"{label}:topic-top-name", bool(topic_name.get("topicName")) and float(topic_name.get("topicNameW") or 0) >= 24, topic_name, True)
+        kpi_clip = frame.evaluate(
+            """() => {
+              const cards = [...document.querySelectorAll('.oh-kpi-card')].filter(card => {
+                const r = card.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && getComputedStyle(card).visibility !== 'hidden';
+              });
+              return cards.map(card => {
+                const hint = card.querySelector('.oh-kpi-hint');
+                const cr = card.getBoundingClientRect();
+                const hr = hint ? hint.getBoundingClientRect() : null;
+                const hintVisible = !hint || (
+                  hr.height >= 12 &&
+                  hr.bottom <= cr.bottom + 1 &&
+                  hint.scrollHeight <= hint.clientHeight + 1
+                );
+                return {
+                  scrollOk: card.scrollHeight <= card.clientHeight + 1,
+                  hintOk: Boolean(hintVisible),
+                  scrollHeight: card.scrollHeight,
+                  clientHeight: card.clientHeight,
+                  hintH: hr ? hr.height : null,
+                  hintBottom: hr ? hr.bottom : null,
+                  cardBottom: cr.bottom,
+                  hintText: hint ? (hint.textContent || '').trim() : ''
+                };
+              });
+            }"""
+        )
+        kpi_ok = bool(kpi_clip) and all(item.get("scrollOk") and item.get("hintOk") for item in kpi_clip)
+        record(report, f"{label}:kpi-unclipped", kpi_ok, kpi_clip, True)
+        if "390" in label or "320" in label:
+            glance_btn = frame.query_selector("button[data-pane='glance']")
+            if glance_btn and glance_btn.is_visible():
+                glance_btn.click()
+                frame.wait_for_timeout(120)
+            tip_btn = frame.query_selector("#topic-tip:not([hidden]) .oh-infotip-btn, #count-tip:not([hidden]) .oh-infotip-btn")
+            if tip_btn:
+                tip_btn.evaluate("el => el.click()")
+                frame.wait_for_timeout(80)
+                tip_state = frame.evaluate(
+                    """() => {
+                      const panel = document.querySelector('.oh-infotip-panel:not([hidden])');
+                      if (!panel) return { open: false };
+                      const r = panel.getBoundingClientRect();
+                      return {
+                        open: true,
+                        clipped: r.left < -1 || r.right > window.innerWidth + 1 || r.top < -1 || r.bottom > window.innerHeight + 1,
+                        box: { l: r.left, r: r.right, t: r.top, b: r.bottom, w: window.innerWidth, h: window.innerHeight }
+                      };
+                    }"""
+                )
+                record(report, f"{label}:infotip-toggle", bool(tip_state.get("open")) and not tip_state.get("clipped"), tip_state, True)
+                page.keyboard.press("Escape")
+            else:
+                record(report, f"{label}:infotip-toggle", True, {"skipped": "no visible tip"}, True)
     if require_updated:
         record(report, f"{label}:updated", metrics["hasUpdated"] and not updated_empty(metrics["updated"]), metrics["updated"], True)
     if metrics.get("subText") and (label.startswith("news-") or label.startswith("shop-")):
@@ -486,6 +585,18 @@ def assert_shop_admin_tabs(report: dict, page, target, shots: list[str]) -> None
 
     target.click(".tabs [data-tab='jobs']")
     target.wait_for_selector(".jobs-table-wrap .jobs-table, .jobs-list-wrap .jobs-table", timeout=25000)
+    target.wait_for_function(
+        """() => {
+          const table = document.querySelector('.jobs-table');
+          const wrap = document.querySelector('.jobs-table-wrap, .jobs-list-wrap');
+          if (!table || !wrap) return false;
+          const stamp = [table.scrollWidth, table.clientWidth, wrap.scrollWidth, wrap.clientWidth, table.offsetHeight, wrap.offsetHeight].join('x');
+          const prev = wrap.getAttribute('data-oh-jobs-measure');
+          wrap.setAttribute('data-oh-jobs-measure', stamp);
+          return Boolean(prev) && prev === stamp;
+        }""",
+        timeout=15000,
+    )
     jobs = target.evaluate(
         """() => {
           const table = document.querySelector('.jobs-table');

@@ -1,3 +1,11 @@
+2026-12-22T08:10:00Z
+
+## 变更
+
+- shared-ui 增加 KPI、排行、变化量、说明气泡和分页原语。数值与契约见 [docs/specs/visual-standard.md](docs/specs/visual-standard.md)、[docs/specs/shell-layout.md](docs/specs/shell-layout.md)。
+- admin-kit 分页改为转发 shared-ui `pagination-bar`。使用分页的 service 页加载对应 CSS/JS。
+- KPI 卡按内容撑开，副行不再被过矮槽位纵向裁切。视觉验收核对卡片与副行均完整可见。
+
 2026-12-22T07:14:00Z
 
 ## 变更
