@@ -15,7 +15,7 @@ description: "OHarness 新产品需求澄清与 PRD。每次只问 1 个主要�
 
 ## 开始前
 
-1. 读当前版本：`CONSTITUTION.md`、`docs/specs/product-architecture.md`、`docs/specs/product-mount.md`、`docs/playbooks/add-product.md`、`docs/playbooks/out-of-scope.md`。只引用路径，不抄条款。
+1. 读当前版本：`CONSTITUTION.md`、`docs/specs/product-architecture.md`、`docs/specs/product-mount.md`、`docs/specs/visual-standard.md`、`docs/specs/shell-layout.md`、`docs/playbooks/add-product.md`、`docs/playbooks/out-of-scope.md`。只引用路径，不抄条款。画布与留白以这两份 specs 为准。
 2. 看清进度：`STATUS.md` / 对话里无简报、已过 G1、PRD 进行中——从对应处继续，已确认的不重问。
 3. 能从仓库或本机读到的信息自己读，不要让用户抄。
 

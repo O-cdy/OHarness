@@ -2,7 +2,7 @@
 
 逐项记：通过 / 不通过 / 不适用，附依据。要看默认高度下的实际画面，不能只看命令输出。
 
-底座要求读当前 `docs/playbooks/add-product.md`、`docs/specs/product-mount.md`、`docs/specs/product-architecture.md`、`examples/sample-product/README.md`。
+底座要求读当前 `docs/playbooks/add-product.md`、`docs/specs/product-mount.md`、`docs/specs/product-architecture.md`、`docs/specs/visual-standard.md`、`docs/specs/shell-layout.md`、`examples/sample-product/README.md`。画布原语与留白级联以这两份 specs 为准，本表不抄像素。挂进正式壳后用 `python -B tools/check_visual.py --verify-only` 打开真入口。
 
 ## 1. 目录与落盘
 
@@ -18,7 +18,7 @@
 
 - [ ] 路径都在产品根内
 - [ ] 未引用其他产品内部模块
-- [ ] 无密钥、本机虚拟环境进交付物
+- [ ] 无密钥、本机虚拟环境进交付物。平台控制面令牌和 Provider 密钥也不进产品可提交树
 - [ ] 依赖可按声明重建
 
 ## 3. 检查与壳

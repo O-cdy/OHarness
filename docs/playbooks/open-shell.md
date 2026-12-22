@@ -14,7 +14,7 @@ python tools/check_products.py
 python src/write_shell.py
 ```
 
-`write_shell.py` 扫描 `products/` 的直接子目录，把启用的登记内联进壳，写出 `var/shell.html`。打开壳不会再扫描。检查还会核对 `examples/sample-product/product.json` 和它的入口文件；这份样例不计入 `products N`，写出壳也不扫描它。
+`write_shell.py` 扫描 `products/` 的直接子目录，把启用的登记、tokens 和 static 共享脚本内联进壳，写出 `var/shell.html`，并写出 `admin/index.html`。打开壳不会再扫描。检查还会核对 `examples/sample-product/`；这份样例不计入 `products N`，正式写出壳也不扫描它。临时测试壳使用 `--root` 与 `--out`，不得写到正式 `var/shell.html`。
 
 然后任选一种打开方式：
 
@@ -23,7 +23,7 @@ python src/write_shell.py
 
 单独打开产品 `entry` 时没有产品侧栏。新闻产品是 `products/global-news-central/var/board.html`。
 
-`service` 产品（如 shop-intel）的 `entry` 仍是静态连接页：服务在 `127.0.0.1:8767` 时，侧栏点入会在同一 iframe 跳到服务；停机则见降级说明。改完产品图标或登记后必须重跑 `write_shell.py`，否则 `var/shell.html` 可能仍是旧图标。
+`service` 产品（如 shop-intel）的 `entry` 仍是静态连接页：端口读 `.oharness/runtime.json` 的 `products.shop-intel.port`（当前示例 `8768`），侧栏点入会在同一 iframe 跳到该本机服务；停机则见降级说明。改完产品图标或登记后必须重跑 `write_shell.py`，否则 `var/shell.html` 可能仍是旧图标。本机进程状态与受控重启见 [ops-windows-autostart.md](../ops-windows-autostart.md)。
 
 `var/` 被忽略。克隆底座之后要重新执行 `python src/write_shell.py`。
 

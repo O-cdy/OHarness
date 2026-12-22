@@ -26,6 +26,8 @@
 - 接入：`docs/playbooks/add-product.md`
 - 立项 skill：`.agents/skills/`（`product-kickoff` 编排；`product-prd` 需求；`product-tech-design` 选型；`product-bootstrap` 接入）
 - 跨会话未定稿：`.oharness/drafts/`（必须 gitignore；规则在 `product-kickoff/references/draft-staging.md`）
+- 本机端口与进程：`.oharness/runtime.json`、`tools/runtime_services.py`、`docs/ops-windows-autostart.md`
+- 只读视觉验收：`python -B tools/check_visual.py --verify-only`
 
 全局纪律只写在这里。各 skill 只写本阶段动作，不重复抄这三条。
 做事以可验证结果为准，不靠口头口径或套话交差。

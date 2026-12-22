@@ -8,7 +8,7 @@
 - `docs/specs/shell-layout.md`
 - `examples/sample-product/README.md`
 
-提醒一句：底座有一份候选 `packages/design-tokens/tokens.json`，只作可选参考，用不用由本产品决定（不把数值抄进检查表）。
+提醒一句：底座令牌已采纳，权威变量是 `--oh-*`。产品业务样式应消费或派生自这些变量，不把数值抄进检查表。
 
 这里只列检查角度。做架构时必须过一遍。
 
@@ -27,7 +27,8 @@
 
 - 固定还是可切换；可切换时是否按底座当前约定处理。
 - 产品自己的状态是否用产品自己的命名，不占用底座保留名。
-- 是否参考底座 design tokens（可选，不默认复用）；参考时用法写在架构说明，不复制 token 表。
+- 是否消费或派生 `--oh-*`；用法写在架构说明，不复制 token 表。产品 CSS 是否覆写了 `.oh-*`。
+- 画布原语与留白级联只对照 `docs/specs/shell-layout.md` 与 `docs/specs/visual-standard.md`，本表不抄像素。
 
 ## 页面状态
 

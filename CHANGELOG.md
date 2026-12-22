@@ -1,3 +1,100 @@
+2026-12-22T07:14:00Z
+
+## 变更
+
+- 跨仓里程碑 tag：`v2026.12.22-harness-baseline`。
+- 画布原语归口 `packages/shared-ui/layout.css`。留白级联与画布挂载分别以 [docs/specs/visual-standard.md](docs/specs/visual-standard.md)、[docs/specs/shell-layout.md](docs/specs/shell-layout.md) 为准。
+- 共用顶栏支持 `idPrefix`，同一页可挂多条顶栏。
+- 本机端口仍以 `.oharness/runtime.json` 为准。视觉验收默认 `python -B tools/check_visual.py --verify-only`。
+- 暂缓的共性演进项见 [docs/playbooks/tier2-evolution.md](docs/playbooks/tier2-evolution.md)。
+
+2026-12-22T04:00:00Z
+
+## 变更
+
+- 顶栏副标题改为按顶栏容器宽度 `>=900px` 显示，不再用视口 `960/1180`。
+- 视觉验收默认 `python -B tools/check_visual.py --verify-only`：只读打开 `http://127.0.0.1:8780` 真入口，禁用浏览器缓存，验收过程不写仓库。
+- admin-kit 固化表格、分页、行内编辑菜单、批量条、抽屉校验和 `formatUserError()`。
+- 本机端口以 `.oharness/runtime.json` 为准。新增 [docs/ops-windows-autostart.md](docs/ops-windows-autostart.md)。平台后台页面是 `8780/admin/index.html`，控制面 API 仍读 `platform.admin_port`。
+
+2026-12-21T18:20:00Z
+
+## 变更
+
+- 产品登记增加可选 `names.zh` / `names.en`。侧栏、统一后台和产品顶栏按 `platform-locale` 显示中英文名。
+- 各产品根目录增加 `CHANGELOG.md`。`oh-topbar` 提供统一更新日志按钮和面板，未读圆点记在本机。
+- 侧栏展开宽度改为按实际按钮和文字测量，切语言后重测，避免英文名被裁。
+- 新闻订阅源分页在桌面改为单行，左每页条数、右页码和翻页。
+
+2026-12-21T18:05:00Z
+
+## 变更
+
+- 底座侧栏改为顶部品牌头和 56px 收缩轨。收起态隐藏品牌文字，只留居中展开按钮。选中态去掉 inset 阴影。
+- 电商嵌入壳时隐藏看板/管理后台切换，独立打开仍保留。
+- 确认框不再渲染字面 `null`。新闻订阅源大屏分页锁在首屏。状态和触发词改为中文。
+- 电商删除当前项目后重拉下拉并回落剩余首项。窄屏订阅源卡片可单条删除。静态资源补 `Cache-Control: no-cache`。
+
+2026-12-21T17:40:00Z
+
+## 变更
+
+- 控制面 Provider 改为多模型与默认模型，探测只认 2xx，并提供模型发现和 `/api/v1/ai/chat/completions` 推理代理。上游失败入账时脱敏。
+- admin-kit 抽屉改为顶栏、滚动区和固定底栏，并补上北京时间格式化与状态徽章。
+- 统一后台系统能力页支持多模型；离线可重新检测。运营操作并进次级导航。新闻嵌入带 `embed=admin`。
+- 新闻后台去掉产品侧栏，拆成 ESM 模块。密钥不再回显。定时链路优先走控制面代理，离线只读回落本地密钥。
+- 电商删除当前项目后回落到剩余首个项目，并同步地址栏和顶栏下拉。
+
+2026-12-21T07:50:00Z
+
+## 变更
+
+- Phase 3B 收尾：Notify Webhook URL 与签名密钥同属 write-only；发送失败按指数退避，末次失败后不再 sleep。
+- 自定义 `--data-dir` 默认不改写仓库根 `runtime.js`。视觉门禁在线态改用 `--data-dir --sync-runtime-js`，测完恢复原文件。
+- AI usage 记录 `product_id` 与 token，GET 返回 `summary` 与 `by_product`。
+- 统一后台改走 `OHAdminKit.apiFetch`。401 不报成离线。侧抽屉类名改为 `.oh-ak-drawer`。
+- shared-ui 增加 `.oh-progress-bar` 与 `.oh-skeleton`。电商看板二次刷新不再用 loading banner，KPI 位置保持不变。
+- 电商壳改为按路由动态加载看板/后台模块，并加启动看门狗。连接页延迟显露兜底面板。静态 HTML/JS/CSS 由 TestClient 验收 `Cache-Control: no-cache`，不重启现网 8768。
+
+2026-12-21T06:25:00Z
+
+## 变更
+
+- 收口 Phase 3A 缺陷：写出壳补传产品 `version`；`--oh-*` 浅/深色令牌匹配子树 `[data-theme]`；统一后台色板改读实时 token；视觉门禁回到浅色并断言白底。
+- 新闻看板顶栏改为纯单项目胶囊，去掉项目「全部」。导出态保留项目名，并隐藏在线操作。
+- 新增 `packages/admin-kit`。统一后台内联 static 产物；电商后台改走 vendor，看板继续用 `web/shared` 薄 re-export。
+- 落地本机控制面 `services/control-plane/`。启动命令 `python services/control-plane/run.py`。系统能力页区分在线与离线。AI probe 与通知渠道 URL 只允许 `http://` / `https://`。
+- 视觉门禁截图改到 `var/phase3b-visual/`。
+
+2026-12-21T04:56:11Z
+
+## 变更
+
+
+- 清掉 Phase 2 留下的窄屏问题：新闻溢出按钮不再被产品 ID 规则留在 48px 行里，无项目胶囊时品牌有保底宽度；电商不再覆写 `.oh-toast`。
+- `admin/index.html` 升级为统一平台后台壳：平台概览、只读资产目录、系统能力预留，以及电商 / 新闻运营 iframe。本机端口只读 gitignore 的 `runtime.js`。
+- runtime 允许可选 `port` / `admin_port`，并预留 `platform.admin_port`。壳 `#/admin/<id>` 挂产品后台；壳内返回看板走 `postMessage`。
+- 视觉门禁截图改到 `var/phase3a-visual/`，并补上加载等待、真深色点击和品牌宽度断言。
+
+2026-12-21T04:20:00Z
+
+## 变更
+
+- 底座顶栏收尾：空溢出菜单不再显示「…」；无项目胶囊时窄屏保留品牌名；去掉默认品牌 `Ecommerce Center`；toast 兼容 `#oh-toast` 与 `#si-toast`；阅读态可用 `body[data-oh-topbar="hidden"]` 隐藏顶栏。
+- 写出壳时生成 `.oharness/runtime.js`，壳打开带端口配置的产品时透传 `?port=`。
+- 新闻产品挂上 static 共用顶栏，看板可用 `python -m news_board render` 离线重写。电商 vendor 同步含 `i18n.js`，连接页读取 runtime。
+- 产品漂移从报告改为 `check_products.py` 硬失败。视觉门禁截图改到 `var/phase2-visual/`。
+
+2026-12-21T03:44:12Z
+
+## 变更
+
+- 前端展示底座定型：tokens 改为 `--oh-*` 单源，深色 `--oh-card` 统一为 `#161d27`，字阶锁死 14/12/13/22。壳内联 tokens 与 static 共享脚本。
+- 共用顶栏定型三槽、export 态、独立关于/后台图标，以及 `i18n.js`。窄屏防误触保留。
+- 契约增加可选 `subtitle`、`admin_entry`、`order`。壳侧栏读 `icons.js`，底部打开管理后台占位页。支持 `#/p/<id>`、`#/admin`、`#/admin/<id>` 和 `oh:navigate-admin`。
+- 新增 `sync_shared_ui.py` 的 service 复制与 static IIFE 打包。样例改为挂载 static 产物。已挂载产品漂移只报告。
+- 冻结 `.oharness/runtime.json` 端口契约。本轮不改产品连接页，不拉齐新闻/电商前端。取舍见 ADR 0010、0011。0005 仍规定样例不进正式侧栏。
+
 2026-12-17T02:55:59Z
 
 ## 变更

@@ -16,7 +16,7 @@ description: "OHarness 新产品接入。G3 已通过后使用：从 examples/sa
 ## 开始前
 
 1. 核对本机读写与终端能力；做不到就只给可复制步骤，不要声称本机已部署。
-2. 读：`docs/playbooks/add-product.md`、`docs/playbooks/open-shell.md`、`docs/specs/product-mount.md`、`docs/specs/product-architecture.md`、`CONSTITUTION.md`、`examples/sample-product/README.md`、`examples/sample-product/check.py`。
+2. 读：`docs/playbooks/add-product.md`、`docs/playbooks/open-shell.md`、`docs/specs/product-mount.md`、`docs/specs/product-architecture.md`、`docs/specs/shell-layout.md`、`CONSTITUTION.md`、`examples/sample-product/README.md`、`examples/sample-product/check.py`、`packages/shared-ui/README.md`。画布原语与留白级联只认 `docs/specs/shell-layout.md` 与 `docs/specs/visual-standard.md`，这里不抄条款。
 3. 确认 `.gitignore` 含 `.oharness/`（落地本套 skill 时应已加）。
 4. 确认 G2、G3 都已通过；形态是 `static` 还是 `service`。缺一项就停，不建目录。
 
@@ -70,7 +70,7 @@ description: "OHarness 新产品接入。G3 已通过后使用：从 examples/sa
 
 ### 7. 双视角验收
 
-按 [references/verify-checklist.md](references/verify-checklist.md)：壳里看侧栏与单侧栏；单独打开看默认高度内容与滚动；核对目录独立性；`service` 按形态分行勾选。
+按 [references/verify-checklist.md](references/verify-checklist.md)：壳里看侧栏与单侧栏；单独打开看默认高度内容与滚动；核对目录独立性；`service` 按形态分行勾选。挂进正式壳后，视觉验收走 `python -B tools/check_visual.py --verify-only`，画布与留白对照 `docs/specs/shell-layout.md` 与 `docs/specs/visual-standard.md`。
 
 ### 8. 工程洁癖清理
 

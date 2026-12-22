@@ -15,7 +15,7 @@ description: "OHarness 新产品架构与选型。在已有冻结 PRD（对话�
 
 ## 开始前
 
-确认能读本机后，读：`CONSTITUTION.md`、`docs/specs/product-architecture.md`、`docs/specs/product-mount.md`、`docs/specs/modules.md`、`docs/playbooks/out-of-scope.md`、`examples/sample-product/README.md`。壳适配与 design tokens 提醒见 [references/interaction-checklist.md](references/interaction-checklist.md)（PRD 已有结论则不重问）。
+确认能读本机后，读：`CONSTITUTION.md`、`docs/specs/product-architecture.md`、`docs/specs/product-mount.md`、`docs/specs/modules.md`、`docs/specs/visual-standard.md`、`docs/specs/shell-layout.md`、`docs/playbooks/out-of-scope.md`、`examples/sample-product/README.md`、`packages/shared-ui/README.md`。壳适配与 `--oh-*` 提醒见 [references/interaction-checklist.md](references/interaction-checklist.md)（PRD 已有结论则不重问）。画布原语与留白级联只认 `shell-layout.md` 与 `visual-standard.md`，这里不抄条款。
 
 确认 PRD 已冻结，名称、`id`、目录名已定。
 

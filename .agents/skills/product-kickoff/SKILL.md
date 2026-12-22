@@ -23,9 +23,13 @@ description: "OHarness 新产品立项编排入口。用户提出新产品想法
 - `docs/specs/product-mount.md`
 - `docs/specs/product-architecture.md`
 - `docs/specs/modules.md`
+- `docs/specs/shell-layout.md`
+- `docs/specs/visual-standard.md`
 - `docs/playbooks/add-product.md`
 - `docs/playbooks/out-of-scope.md`
 - `examples/sample-product/README.md`
+
+画布原语与留白级联只认 `docs/specs/shell-layout.md` 与 `docs/specs/visual-standard.md`，这里不抄条款。
 
 细则：
 
