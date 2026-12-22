@@ -1,0 +1,4041 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<script>
+try {
+  var earlyTheme = localStorage.getItem("platform-theme");
+  if (earlyTheme !== "light" && earlyTheme !== "dark" && earlyTheme !== "system") {
+    earlyTheme = localStorage.getItem("news-board-theme");
+  }
+  if (earlyTheme === "light" || earlyTheme === "dark" || earlyTheme === "system") {
+    document.documentElement.setAttribute("data-theme", earlyTheme);
+  }
+  var earlyLocale = localStorage.getItem("platform-locale");
+  if (earlyLocale !== "zh" && earlyLocale !== "en") {
+    earlyLocale = localStorage.getItem("news-board-ui-lang");
+  }
+  document.documentElement.lang = earlyLocale === "en" ? "en" : "zh-CN";
+} catch (error) {}
+</script>
+<style>
+/* tokens.css */
+/* OHarness design tokens — Scheme B light/dark/system. Zero-build CSS.
+   Canonical names use the --oh-* namespace. Legacy aliases remain for Phase 2. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --oh-bg: #f4f7fb;
+  --oh-card: #ffffff;
+  --oh-ink: #1c2430;
+  --oh-muted: #6b7785;
+  --oh-line: #e2e8f0;
+  --oh-accent: #2563eb;
+  --oh-chip: #e8eef6;
+  --oh-input: #ffffff;
+  --oh-nav-on: #e7eef8;
+  --oh-nav-hover: #f3f6fb;
+  --oh-ok: #15803d;
+  --oh-ok-bg: #dcfce7;
+  --oh-warn: #b45309;
+  --oh-warn-bg: #fef3c7;
+  --oh-bad: #b91c1c;
+  --oh-bad-bg: #fee2e2;
+  --oh-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --oh-topbar-h: 48px;
+  --oh-subnav-h: 40px;
+  --oh-rail-collapsed-w: 56px;
+  --oh-rail-expanded-w: 220px;
+  --oh-topbar-pad-x: 16px;
+  --oh-canvas-pad-x: 16px;
+  --oh-canvas-pad-y: 12px;
+  --oh-canvas-gap: 12px;
+  --oh-board-max-w: none;
+  --oh-admin-max-w: 1440px;
+  --oh-space-1: 4px;
+  --oh-space-2: 8px;
+  --oh-space-3: 12px;
+  --oh-space-4: 16px;
+  --oh-z-sticky: 10;
+  --oh-z-dropdown: 30;
+  --oh-z-drawer: 60;
+  --oh-z-modal: 80;
+  --oh-z-toast: 90;
+  --oh-ctrl-h: 32px;
+  --oh-stroke: 1.7;
+  --oh-radius-sm: 8px;
+  --oh-radius-md: 10px;
+  --oh-radius-lg: 16px;
+  --oh-font: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --oh-text-brand: 14px;
+  --oh-text-brand-weight: 650;
+  --oh-text-sub: 12px;
+  --oh-text-body: 13px;
+  --oh-text-kpi: 22px;
+  --oh-kpi-divider: #d7dee8;
+  --oh-insight-warm: #b45309;
+  --oh-insight-warm-bg: #fff4e5;
+  --oh-thead-bg: #eef2f7;
+  --oh-status-ok: #15803d;
+  --oh-status-muted: #94a3b8;
+  --oh-seg-on: #e7eef8;
+  --oh-online: #16a34a;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --oh-bg: #0f141b;
+  --oh-card: #161d27;
+  --oh-ink: #e7eef6;
+  --oh-muted: #9aa8b8;
+  --oh-line: #243041;
+  --oh-accent: #7aa2ff;
+  --oh-chip: #243041;
+  --oh-input: #1b2531;
+  --oh-nav-on: #243348;
+  --oh-nav-hover: #1e2836;
+  --oh-ok: #4ade80;
+  --oh-ok-bg: #14532d;
+  --oh-warn: #fbbf24;
+  --oh-warn-bg: #78350f;
+  --oh-bad: #f87171;
+  --oh-bad-bg: #7f1d1d;
+  --oh-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --oh-kpi-divider: #2a3648;
+  --oh-insight-warm: #fbbf24;
+  --oh-insight-warm-bg: #3b2a12;
+  --oh-thead-bg: #1a2330;
+  --oh-status-ok: #4ade80;
+  --oh-status-muted: #64748b;
+  --oh-seg-on: #243348;
+  --oh-online: #4ade80;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] {
+    color-scheme: dark;
+    --oh-bg: #0f141b;
+    --oh-card: #161d27;
+    --oh-ink: #e7eef6;
+    --oh-muted: #9aa8b8;
+    --oh-line: #243041;
+    --oh-accent: #7aa2ff;
+    --oh-chip: #243041;
+    --oh-input: #1b2531;
+    --oh-nav-on: #243348;
+    --oh-nav-hover: #1e2836;
+    --oh-ok: #4ade80;
+    --oh-ok-bg: #14532d;
+    --oh-warn: #fbbf24;
+    --oh-warn-bg: #78350f;
+    --oh-bad: #f87171;
+    --oh-bad-bg: #7f1d1d;
+    --oh-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --oh-kpi-divider: #2a3648;
+    --oh-insight-warm: #fbbf24;
+    --oh-insight-warm-bg: #3b2a12;
+    --oh-thead-bg: #1a2330;
+    --oh-status-ok: #4ade80;
+    --oh-status-muted: #64748b;
+    --oh-seg-on: #243348;
+    --oh-online: #4ade80;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"] {
+    color-scheme: light;
+  }
+}
+
+:root,
+[data-theme="light"],
+[data-theme="dark"],
+html[data-theme="system"] {
+  --bg: var(--oh-bg);
+  --card: var(--oh-card);
+  --ink: var(--oh-ink);
+  --muted: var(--oh-muted);
+  --line: var(--oh-line);
+  --accent: var(--oh-accent);
+  --chip: var(--oh-chip);
+  --input: var(--oh-input);
+  --nav-on: var(--oh-nav-on);
+  --nav-hover: var(--oh-nav-hover);
+  --ok: var(--oh-ok);
+  --ok-bg: var(--oh-ok-bg);
+  --warn: var(--oh-warn);
+  --warn-bg: var(--oh-warn-bg);
+  --bad: var(--oh-bad);
+  --bad-bg: var(--oh-bad-bg);
+  --shadow: var(--oh-shadow);
+  --topbar-h: var(--oh-topbar-h);
+  --icon-btn: var(--oh-ctrl-h);
+  --stroke: var(--oh-stroke);
+  --radius-sm: var(--oh-radius-sm);
+  --radius-md: var(--oh-radius-md);
+  --radius-lg: var(--oh-radius-lg);
+  --font: var(--oh-font);
+  --kpi-divider: var(--oh-kpi-divider);
+  --insight-warm: var(--oh-insight-warm);
+  --insight-warm-bg: var(--oh-insight-warm-bg);
+  --thead-bg: var(--oh-thead-bg);
+  --status-ok: var(--oh-status-ok);
+  --status-muted: var(--oh-status-muted);
+  --seg-on: var(--oh-seg-on);
+  --online: var(--oh-online);
+}
+
+html,
+body {
+  background: var(--oh-bg);
+  color: var(--oh-ink);
+  font-family: var(--oh-font);
+}
+
+@media (max-width: 1023px) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"],
+  html[data-theme="system"] {
+    --oh-topbar-pad-x: 12px;
+    --oh-canvas-pad-x: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"],
+  html[data-theme="system"] {
+    --oh-topbar-pad-x: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"],
+  html[data-theme="system"] {
+    --oh-topbar-pad-x: 4px;
+  }
+}
+
+/* layout.css */
+/* Shared board / admin canvas primitives. Products mount classes; they do not redefine them. */
+
+.oh-board-canvas {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--oh-board-max-w, none);
+  margin-inline: 0;
+  padding: var(--oh-canvas-pad-y, 12px) var(--oh-canvas-pad-x, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--oh-canvas-gap, 12px);
+}
+
+.oh-admin-canvas {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--oh-admin-max-w, 1440px);
+  margin-inline: 0;
+  padding: var(--oh-canvas-pad-y, 12px) var(--oh-canvas-pad-x, 16px);
+}
+
+.oh-admin-canvas.oh-admin-wide {
+  max-width: none;
+}
+
+.oh-full-bleed {
+  width: 100%;
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.oh-board-canvas.is-refreshing > :not(.oh-progress-bar),
+.oh-admin-canvas.is-refreshing > :not(.oh-progress-bar) {
+  opacity: 0.65;
+}
+
+/* topbar.css */
+/* Shared 48px product topbar — Scheme B */
+
+.oh-topbar {
+  box-sizing: border-box;
+  height: var(--oh-topbar-h, var(--topbar-h, 48px));
+  min-height: var(--oh-topbar-h, var(--topbar-h, 48px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--oh-topbar-pad-x, 16px);
+  background: var(--oh-card, var(--card));
+  border-bottom: 1px solid var(--oh-line, var(--line));
+  color: var(--oh-ink, var(--ink));
+  font-family: var(--oh-font, var(--font, inherit));
+  font-size: var(--oh-text-body, 13px);
+  flex: none;
+  width: 100%;
+  z-index: 30;
+  position: relative;
+  container-type: inline-size;
+  container-name: oh-topbar;
+}
+
+.oh-topbar * { box-sizing: border-box; }
+
+.oh-topbar__left,
+.oh-topbar__mid,
+.oh-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.oh-topbar__left { flex: 1 1 auto; min-width: 0; }
+.oh-topbar__mid { flex: none; min-width: 0; }
+.oh-topbar__right { flex: none; margin-left: auto; }
+
+.oh-topbar__brand {
+  font-family: var(--oh-font, var(--font, inherit));
+  font-weight: var(--oh-text-brand-weight, 650);
+  font-size: var(--oh-text-brand, 14px);
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.oh-topbar.is-no-project .oh-topbar__left {
+  flex: 0 1 auto;
+  min-width: 7.5em;
+}
+.oh-topbar.is-no-project .oh-topbar__brand {
+  min-width: 7.5em;
+}
+
+.oh-topbar__sub {
+  display: none;
+  font-size: var(--oh-text-sub, 12px);
+  color: var(--oh-muted, var(--muted));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(22vw, 240px);
+}
+
+@container oh-topbar (min-width: 900px) {
+  .oh-topbar__sub { display: inline; }
+}
+
+.oh-topbar__updated {
+  display: inline-block;
+  font-size: var(--oh-text-sub, 12px);
+  color: var(--oh-muted, var(--muted));
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  flex: none;
+  max-width: min(28vw, 180px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oh-topbar__sub.is-folded,
+.oh-topbar__updated.is-folded {
+  display: none !important;
+}
+
+.oh-topbar__seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  overflow: hidden;
+  background: var(--bg);
+  flex: none;
+}
+
+.oh-topbar__seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.oh-topbar__seg button[aria-pressed="true"],
+.oh-topbar__seg button.on {
+  background: var(--nav-on);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.oh-topbar__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--bg);
+  font-size: 12px;
+  max-width: min(220px, 40vw);
+}
+
+.oh-topbar__project-btn {
+  display: none;
+  align-items: center;
+  max-width: min(148px, 36vw);
+  min-width: 5.5em;
+  flex: none;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.oh-topbar.is-project-btn .oh-topbar__project-btn { display: inline-flex; }
+.oh-topbar.is-project-btn .oh-topbar__project-native,
+.oh-topbar.is-project-btn .oh-topbar__project-native select {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.oh-topbar .is-muted,
+.oh-topbar .is-collapsed {
+  pointer-events: none !important;
+}
+.oh-topbar .is-collapsed { display: none !important; }
+
+.oh-project-menu,
+.oh-overflow-menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 140px;
+  max-width: min(280px, calc(100vw - 16px));
+  max-height: min(320px, calc(100vh - 64px));
+  overflow: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow);
+  padding: 6px;
+}
+.oh-project-menu__item,
+.oh-overflow-menu__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.oh-project-menu__item[aria-selected="true"],
+.oh-project-menu__item:hover,
+.oh-overflow-menu__item:hover {
+  background: var(--nav-on);
+}
+
+.oh-topbar__pill select {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  max-width: 140px;
+  outline: none;
+}
+
+.oh-icon-btn {
+  width: var(--oh-ctrl-h, var(--icon-btn, 32px));
+  height: var(--oh-ctrl-h, var(--icon-btn, 32px));
+  min-width: var(--oh-ctrl-h, var(--icon-btn, 32px));
+  min-height: var(--oh-ctrl-h, var(--icon-btn, 32px));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+  flex: none;
+}
+
+.oh-icon-btn:hover { background: var(--nav-hover); }
+.oh-icon-btn.on,
+.oh-icon-btn[aria-pressed="true"] { background: var(--nav-on); color: var(--accent); }
+.oh-icon-btn svg { width: 18px; height: 18px; }
+.oh-icon-btn[hidden] { display: none !important; }
+.oh-icon-btn.oh-changelog-btn { position: relative; }
+.oh-changelog-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 0 0 1px var(--card);
+}
+.oh-changelog-dot[hidden] { display: none !important; }
+.oh-changelog-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 12px;
+  width: min(420px, calc(100vw - 24px));
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow);
+  padding: 12px;
+  z-index: 40;
+  font-size: 13px;
+}
+.oh-changelog-panel[hidden] { display: none !important; }
+.oh-changelog-panel h3 { margin: 0 0 10px; font-size: 14px; }
+.oh-changelog-item { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid var(--line); }
+.oh-changelog-item:last-child { margin: 0; padding: 0; border: 0; }
+.oh-changelog-item strong { display: block; margin: 0 0 4px; }
+.oh-changelog-item p { margin: 0 0 6px; color: var(--muted); line-height: 1.45; }
+
+.oh-topbar__divider {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  flex: none;
+  margin: 0 2px;
+}
+
+.oh-topbar__fx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  max-width: 28vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oh-topbar__online {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--online, var(--ok));
+  flex: none;
+}
+
+.oh-topbar__fx-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oh-topbar__fx[hidden],
+#display-seg[hidden] {
+  display: none !important;
+}
+
+.oh-prefs-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 12px;
+  width: min(320px, calc(100vw - 24px));
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow);
+  padding: 12px;
+  z-index: 40;
+  font-size: 13px;
+}
+
+.oh-prefs-panel[hidden] { display: none !important; }
+.oh-prefs-panel h3 { margin: 0 0 8px; font-size: 14px; }
+.oh-prefs-panel p { margin: 0 0 6px; color: var(--muted); line-height: 1.45; }
+
+.oh-topbar[data-mode="export"] .oh-view-seg,
+.oh-topbar[data-mode="export"] .oh-export,
+.oh-topbar[data-mode="export"] .oh-theme,
+.oh-topbar[data-mode="export"] .oh-locale,
+.oh-topbar[data-mode="export"] .oh-settings,
+.oh-topbar[data-mode="export"] .oh-changelog,
+.oh-topbar[data-mode="export"] .oh-user,
+.oh-topbar[data-mode="export"] .oh-topbar__divider {
+  display: none !important;
+}
+.oh-topbar__project-badge {
+  max-width: min(220px, 40vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: none;
+}
+
+.oh-topbar__overflow { display: none; }
+
+.oh-toast,
+.si-toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: var(--ink); color: var(--card); padding: 8px 12px; border-radius: 8px;
+  font-size: 13px; z-index: 80;
+  box-shadow: var(--oh-shadow, var(--shadow));
+}
+.oh-toast[hidden],
+.si-toast[hidden] { display: none !important; }
+
+body[data-oh-topbar="hidden"] .oh-topbar { display: none; }
+
+@media (max-width: 767px) {
+  .oh-topbar {
+    flex-wrap: nowrap;
+    height: var(--oh-topbar-h, var(--topbar-h, 48px));
+    min-height: var(--oh-topbar-h, var(--topbar-h, 48px));
+    padding: 0 var(--oh-topbar-pad-x, 8px);
+    gap: 6px;
+  }
+  .oh-topbar:not(.is-no-project) .oh-topbar__brand,
+  .oh-topbar__sub,
+  .oh-topbar__updated { display: none; }
+  .oh-topbar.is-no-project .oh-topbar__left {
+    min-width: 7.5em;
+    flex: 0 1 auto;
+  }
+  .oh-topbar.is-no-project .oh-topbar__brand {
+    display: inline-block;
+    flex: none;
+    min-width: 7.5em;
+    max-width: min(46vw, 220px);
+  }
+  .oh-topbar__divider { display: none; }
+  .oh-topbar__left { overflow: visible; }
+  .oh-topbar__mid { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .oh-topbar__seg { flex: none; }
+  .oh-topbar__pill { min-width: 0; flex: 1 1 auto; }
+  .oh-topbar.is-project-btn .oh-topbar__seg button {
+    padding: 6px 8px;
+    min-width: 40px;
+  }
+  .oh-topbar__overflow,
+  .oh-topbar__left .oh-icon-btn,
+  .oh-topbar__right .oh-icon-btn {
+    position: relative;
+    z-index: 2;
+  }
+  .oh-topbar__left .oh-icon-btn { flex: none; }
+  .oh-topbar__mid.oh-topbar__secondary {
+    display: flex;
+  }
+  .oh-topbar__fx,
+  #display-seg,
+  .oh-export {
+    display: none;
+  }
+  .oh-topbar__mid.oh-topbar__secondary.is-open .oh-topbar__fx,
+  .oh-topbar__mid.oh-topbar__secondary.is-open #display-seg,
+  .oh-topbar__mid.oh-topbar__secondary.is-open .oh-export {
+    display: inline-flex;
+  }
+  .oh-refresh { display: inline-flex !important; }
+  .oh-topbar.has-overflow-items .oh-topbar__overflow { display: inline-flex; }
+}
+
+@media (max-width: 420px) {
+  .oh-topbar { gap: 3px; padding: 0 var(--oh-topbar-pad-x, 4px); }
+  .oh-topbar__left,
+  .oh-topbar__mid,
+  .oh-topbar__right { gap: 4px; }
+  .oh-topbar:not(.is-no-project) .oh-topbar__brand { display: none; }
+  .oh-topbar.is-no-project .oh-topbar__left { min-width: 7.5em; }
+  .oh-topbar.is-no-project .oh-topbar__brand {
+    display: inline-block;
+    flex: none;
+    min-width: 7.5em;
+    max-width: min(42vw, 180px);
+  }
+  .oh-topbar__seg button { padding: 6px 6px; font-size: 12px; }
+  .oh-topbar__pill { max-width: min(148px, 42vw); }
+  .oh-topbar__project-btn,
+  .oh-topbar__project-badge {
+    max-width: min(148px, 42vw);
+    flex: none;
+  }
+}
+
+/* primitives.css */
+/* Lightweight shared primitives for product chrome / admin */
+
+.oh-card {
+  background: var(--oh-card, var(--card));
+  border: 1px solid var(--oh-line, var(--line));
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: none;
+}
+
+.oh-segmented,
+.oh-seg,
+.oh-density-seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  overflow: hidden;
+  background: var(--bg);
+  flex: none;
+}
+
+.oh-seg button,
+.oh-density-seg button {
+  width: var(--icon-btn, 32px);
+  height: var(--icon-btn, 32px);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.oh-seg button[aria-pressed="true"],
+.oh-density-seg button[aria-pressed="true"] {
+  background: var(--seg-on, var(--nav-on));
+  color: var(--accent);
+}
+
+.oh-seg button svg,
+.oh-density-seg button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.oh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--chip);
+}
+
+.oh-pill.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+.oh-pill.warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+.oh-pill.bad { color: var(--bad); background: var(--bad-bg); border-color: transparent; }
+
+.oh-table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  overflow: auto;
+}
+
+.oh-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.oh-table-wrap th,
+.oh-table-wrap td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--ink);
+}
+
+.oh-table-wrap th {
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.oh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.oh-field input,
+.oh-field select,
+.oh-field textarea {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--input);
+  color: var(--ink);
+  font: inherit;
+  padding: 6px 8px;
+}
+
+.oh-btn {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.oh-btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+
+html[data-theme="dark"] .oh-btn.primary { color: #0f141b; }
+
+.oh-progress-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+.oh-progress-bar[hidden] { display: none; }
+.oh-progress-bar::after {
+  content: "";
+  display: block;
+  height: 2px;
+  width: 40%;
+  background: var(--oh-accent, var(--accent));
+  animation: oh-progress-slide 0.9s linear infinite;
+}
+@keyframes oh-progress-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
+}
+
+.oh-skeleton {
+  display: block;
+  min-height: 48px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--oh-chip, var(--chip)) 0%,
+    var(--oh-card, var(--card)) 45%,
+    var(--oh-chip, var(--chip)) 90%
+  );
+  background-size: 200% 100%;
+  animation: oh-skeleton-shine 1.2s ease-in-out infinite;
+}
+@keyframes oh-skeleton-shine {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* admin-kit */
+.oh-page-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.oh-page-toolbar { flex: none; min-width: 0; }
+.toolbar input,
+.toolbar select,
+.oh-page-toolbar input,
+.oh-page-toolbar select,
+.oh-ak-toolbar input,
+.oh-ak-toolbar select {
+  box-sizing: border-box;
+  min-height: 32px;
+  height: 32px;
+  font-size: 13px;
+}
+.oh-page-content {
+  min-width: 0;
+  overflow: visible;
+}
+
+body[data-layout="viewport-fit"] .oh-page-frame {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+body[data-layout="viewport-fit"] .oh-page-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body[data-layout="viewport-fit"] .oh-page-toolbar {
+  flex: none;
+}
+body[data-layout="viewport-fit"] .oh-page-scroll {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+}
+
+body[data-layout="scroll"] .oh-page-frame,
+body[data-layout="scroll"] .oh-page-content {
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+}
+body[data-layout="scroll"] .oh-page-scroll {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+}
+
+.oh-admin-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--oh-ink, #1c2430);
+  color: var(--oh-card, #fff);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 90;
+}
+.oh-admin-toast[hidden] { display: none !important; }
+.oh-admin-toast.is-bad { background: var(--oh-bad, #b91c1c); }
+
+.oh-confirm-overlay,
+.oh-ak-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  z-index: 80;
+  display: flex;
+  justify-content: flex-end;
+}
+.oh-confirm-overlay { align-items: center; justify-content: center; }
+.oh-confirm-panel,
+.oh-ak-drawer {
+  background: var(--oh-card, #fff);
+  color: var(--oh-ink, #1c2430);
+  border: 1px solid var(--oh-line, #e2e8f0);
+  box-shadow: var(--oh-shadow, 0 8px 24px rgba(15, 23, 42, 0.08));
+}
+.oh-confirm-panel {
+  width: min(420px, calc(100vw - 32px));
+  border-radius: 12px;
+  padding: 16px;
+}
+.oh-confirm-panel .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.oh-btn,
+.oh-ak-btn,
+.btn {
+  box-sizing: border-box;
+  min-height: 32px;
+  height: 32px;
+  border: 1px solid var(--oh-line, #e2e8f0);
+  border-radius: 8px;
+  background: var(--oh-card, #fff);
+  color: var(--oh-ink, #1c2430);
+  font: inherit;
+  font-size: 13px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.oh-btn.wide,
+.btn.wide,
+.oh-ak-btn.is-lg {
+  min-height: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+.oh-btn:disabled,
+.oh-ak-btn:disabled,
+.btn:disabled,
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+[aria-pressed="true"] {
+  background: var(--oh-nav-on, #e8eefc);
+  color: var(--oh-accent, #2563eb);
+  border-color: var(--oh-accent, #2563eb);
+}
+.admin-tabs,
+.oh-ak-tabs,
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-tabs button,
+.oh-ak-tabs button,
+.tabs [data-tab] {
+  min-height: 32px;
+  height: 32px;
+  font-size: 13px;
+}
+.oh-ak-table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  background: var(--oh-card, #fff);
+  font-size: 13px;
+}
+div:has(> .oh-ak-table) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.oh-ak-table th,
+.oh-ak-table td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--oh-line, #e2e8f0);
+  vertical-align: middle;
+  min-height: 36px;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+.oh-ak-table th {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.oh-ak-batch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--oh-line, #e2e8f0);
+  border-radius: 8px;
+  background: var(--oh-bg, #f8fafc);
+}
+.oh-ak-batch[hidden] { display: none !important; }
+.oh-ak-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.oh-ak-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow: auto;
+  padding: 6px 0;
+}
+.oh-ak-menu {
+  position: relative;
+  display: inline-flex;
+}
+.oh-ak-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 120px;
+  padding: 6px;
+  border: 1px solid var(--oh-line, #e2e8f0);
+  border-radius: 8px;
+  background: var(--oh-card, #fff);
+  z-index: 20;
+}
+.oh-ak-menu-panel[hidden] { display: none !important; }
+.pager,
+.board-pager-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.pager[hidden],
+[id$="-pager"][hidden] { display: none !important; }
+.pager select,
+.pager button,
+.oh-ak-table input,
+.oh-ak-table select {
+  min-height: 32px;
+  height: 32px;
+  font-size: 13px;
+}
+.oh-btn.primary {
+  background: var(--oh-accent, #2563eb);
+  border-color: transparent;
+  color: var(--oh-card, #fff);
+}
+.oh-btn.danger {
+  background: var(--oh-bad, #b91c1c);
+  border-color: transparent;
+  color: var(--oh-card, #fff);
+}
+.oh-ak-drawer {
+  width: min(420px, 100vw);
+  height: 100%;
+  max-height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.oh-ak-drawer-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--oh-line, #e2e8f0);
+}
+.oh-ak-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+.oh-ak-drawer-foot {
+  flex: none;
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--oh-line, #e2e8f0);
+  background: var(--oh-card, #fff);
+}
+.oh-ak-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  border: 1px solid var(--oh-line, #e2e8f0);
+  color: var(--oh-ink, #1c2430);
+  background: var(--oh-bg, #f8fafc);
+}
+.oh-ak-badge.is-ok { color: var(--oh-ok, #15803d); border-color: var(--oh-ok, #15803d); }
+.oh-ak-badge.is-bad { color: var(--oh-bad, #b91c1c); border-color: var(--oh-bad, #b91c1c); }
+.oh-ak-badge.is-run { color: var(--oh-accent, #2563eb); border-color: var(--oh-accent, #2563eb); }
+.oh-ak-badge.is-warn { color: var(--oh-warn, #b45309); border-color: var(--oh-warn, #b45309); }
+.oh-ak-badge.is-muted { color: var(--oh-muted, #6b7785); }
+.oh-state-banner, .state-banner {
+  padding: 10px 12px;
+  border: 1px dashed var(--oh-line, #e2e8f0);
+  border-radius: 10px;
+}
+
+  html, body { margin: 0; min-height: 100%; }
+  body { display: flex; flex-direction: column; min-height: 100dvh; background: var(--oh-bg, var(--bg)); color: var(--oh-ink, var(--ink)); }
+  .admin-subnav {
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+    min-height: var(--oh-subnav-h, 40px); padding: 8px var(--oh-topbar-pad-x, 16px); border-bottom: 1px solid var(--oh-line, var(--line));
+    background: var(--oh-card, var(--card));
+  }
+  .admin-subnav .ops-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .admin-subnav .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .admin-subnav .group-label { font-size: 11px; color: var(--oh-muted, var(--muted)); margin-right: 4px; }
+  .admin-subnav button {
+    border: 1px solid var(--oh-line, var(--line)); background: var(--oh-bg, var(--bg)); color: inherit;
+    border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .admin-subnav button[aria-pressed="true"] { background: var(--oh-nav-on, var(--nav-on)); color: var(--oh-accent, var(--accent)); }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .panel { overflow: auto; }
+  .panel[hidden], .ops[hidden] { display: none !important; }
+  h1 { margin: 0 0 10px; font-size: var(--oh-text-kpi, 22px); font-weight: 650; }
+  h2 { margin: 18px 0 8px; font-size: 14px; }
+  p, li { font-size: var(--oh-text-body, 13px); line-height: 1.55; }
+  .muted { color: var(--oh-muted, var(--muted)); }
+  .product-card {
+    border: 1px solid var(--oh-line, var(--line)); border-radius: 12px; padding: 12px;
+    background: var(--oh-card, var(--card)); margin: 0 0 10px;
+  }
+  .product-card h3 { margin: 0 0 4px; font-size: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .swatch-grid, .type-scale, .preview-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px;
+    border: 1px solid var(--oh-line, var(--line)); border-radius: 8px; background: var(--oh-card, var(--card));
+  }
+  .swatch i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--oh-line, var(--line)); display: block; }
+  .palette { padding: 10px; border: 1px solid var(--oh-line, var(--line)); border-radius: 12px; margin-bottom: 10px; background: var(--oh-bg, var(--bg)); color: var(--oh-ink, var(--ink)); }
+  .palette .swatch { background: var(--oh-card, var(--card)); color: var(--oh-ink, var(--ink)); border-color: var(--oh-line, var(--line)); }
+  .palette .swatch i { border-color: var(--oh-line, var(--line)); }
+  .icons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .icons .icon-preview {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
+    min-width: 72px; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0;
+  }
+  .icons .icon-preview span.glyph {
+    width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--oh-line, var(--line)); border-radius: 10px; background: var(--oh-card, var(--card));
+  }
+  .icons .icon-preview small { font-size: 11px; color: var(--oh-muted, var(--muted)); }
+  .icons svg { width: 18px; height: 18px; }
+  .ops { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .ops iframe { flex: 1; width: 100%; border: 0; min-height: 480px; background: var(--oh-bg, var(--bg)); }
+  .model-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .model-picks label { flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+  .offline { margin: 16px; padding: 12px; border: 1px dashed var(--oh-line, var(--line)); border-radius: 10px; }
+  .cap-grid { display: grid; gap: 12px; }
+  .cap-card { border: 1px solid var(--oh-line, var(--line)); border-radius: 12px; padding: 12px; background: var(--oh-card, var(--card)); }
+  .cap-card label { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; font-size: 12px; }
+  .cap-card input, .cap-card select { font: inherit; padding: 6px 8px; border: 1px solid var(--oh-line, var(--line)); border-radius: 8px; background: var(--oh-input, var(--input)); color: inherit; }
+  .oh-confirm-panel .actions { margin-top: 12px; }
+  #cap-online[hidden], #cap-offline[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="oh-topbar-host"></div>
+<nav class="admin-subnav" id="admin-subnav" aria-label="Admin sections"></nav>
+<main>
+  <section class="panel oh-admin-canvas" id="panel-overview">
+    <h1 id="admin-title">管理后台</h1>
+    <p class="muted" id="admin-lead">这里查看平台范围和只读外观资产。产品任务仍在各产品后台处理。</p>
+    <div id="overview-products"></div>
+  </section>
+  <section class="panel oh-admin-canvas" id="panel-assets" hidden>
+    <h1 id="assets-title">设计资产目录</h1>
+    <p class="muted" id="assets-lead">只读真源是设计令牌和共用界面包。这里不改产品页。</p>
+    <h2 id="assets-palette-title">色板</h2>
+    <div id="assets-palettes"></div>
+    <h2 id="assets-type-title">字阶</h2>
+    <div class="type-scale" id="assets-type"></div>
+    <h2 id="assets-icon-title">图标</h2>
+    <div class="icons" id="admin-icons"></div>
+    <h2 id="assets-comp-title">共享组件</h2>
+    <div id="preview-topbar"></div>
+    <div id="preview-export" style="margin-top:8px"></div>
+    <div class="preview-row" id="assets-preview"></div>
+    <p><button type="button" class="oh-btn" id="toast-demo">Toast</button></p>
+  </section>
+  <section class="panel oh-admin-canvas" id="panel-reserved" hidden>
+    <h1 id="reserved-title">系统能力</h1>
+    <p class="muted" id="reserved-lead">AI Gateway 与平台通知由本机控制面提供。密钥只写不回显。</p>
+    <div id="cap-banner"></div>
+    <div class="offline" id="cap-offline" hidden>
+      <p id="cap-offline-text"></p>
+      <p><code id="cap-offline-cmd">python services/control-plane/run.py</code></p>
+      <div class="actions">
+        <button type="button" class="oh-btn" id="cap-copy-cmd">复制启动命令</button>
+        <button type="button" class="oh-btn" id="cap-recheck">重新检测</button>
+      </div>
+    </div>
+    <div class="cap-grid" id="cap-online" hidden>
+      <article class="cap-card">
+        <h2 id="cap-ai-title">AI Provider</h2>
+        <div id="cap-ai-list"></div>
+        <label id="cap-ai-name-label">名称 <input id="cap-ai-name"></label>
+        <label id="cap-ai-url-label">Base URL <input id="cap-ai-url"></label>
+        <label id="cap-ai-key-label">密钥 <input id="cap-ai-key" type="password" autocomplete="off"></label>
+        <div class="actions"><button type="button" class="oh-btn" id="cap-ai-discover">拉取可用模型</button></div>
+        <div class="model-picks" id="cap-ai-models"></div>
+        <label id="cap-ai-model-add-label">手动添加模型 <input id="cap-ai-model-add"></label>
+        <div class="actions"><button type="button" class="oh-btn" id="cap-ai-add-model">添加模型</button></div>
+        <label id="cap-ai-default-label">默认模型 <select id="cap-ai-default"></select></label>
+        <div class="actions"><button type="button" class="oh-btn primary" id="cap-ai-save">保存 Provider</button></div>
+      </article>
+      <article class="cap-card">
+        <h2 id="cap-notify-title">通知渠道</h2>
+        <div id="cap-notify-list"></div>
+        <label id="cap-notify-name-label">名称 <input id="cap-notify-name"></label>
+        <label id="cap-notify-kind-label">类型
+          <select id="cap-notify-kind">
+            <option value="webhook">Webhook</option>
+            <option value="feishu" id="cap-notify-feishu">飞书</option>
+            <option value="wecom" id="cap-notify-wecom">企微</option>
+          </select>
+        </label>
+        <label id="cap-notify-url-label">URL <input id="cap-notify-url"></label>
+        <label id="cap-notify-secret-label">密钥 <input id="cap-notify-secret" type="password" autocomplete="off"></label>
+        <div class="actions"><button type="button" class="oh-btn primary" id="cap-notify-save">保存渠道</button></div>
+        <h2 id="cap-audit-title">发送审计</h2>
+        <div id="cap-audit-list"></div>
+      </article>
+    </div>
+  </section>
+  <section class="ops" id="panel-ops" hidden>
+    <p class="offline" id="ops-offline" hidden></p>
+    <iframe id="ops-frame" title="Product admin"></iframe>
+  </section>
+</main>
+<script src="../.oharness/runtime.js" onerror="this.remove()"></script>
+<script>
+(function (global) {
+"use strict";
+/* icons.js */
+/** Linear SVG icon dictionary — stroke-width 1.7, viewBox 0 0 24 24. */
+
+const ICON_STROKE = "1.7";
+
+function svgIcon(paths, attrs = "") {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${ICON_STROKE}" stroke-linecap="round" stroke-linejoin="round" ${attrs}>${paths}</svg>`;
+}
+
+const ABOUT_ICON = svgIcon(
+  '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 8h.01"/>'
+);
+
+const ADMIN_ICON = svgIcon(
+  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 13h3M8 16h8"/>'
+);
+
+const ICONS = {
+  theme: svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  themeLight: svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  themeDark: svgIcon('<path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/>'),
+  themeSystem: svgIcon('<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>'),
+  locale: svgIcon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.9 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.9-3.8-9S9.5 5.8 12 3z"/>'),
+  about: ABOUT_ICON,
+  settings: ABOUT_ICON,
+  admin: ADMIN_ICON,
+  user: svgIcon('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/>'),
+  refresh: svgIcon('<path d="M21 12a9 9 0 1 1-2.6-6.2"/><path d="M21 3v6h-6"/>'),
+  export: svgIcon('<path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>'),
+  densityCompact: svgIcon('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  densityComfort: svgIcon('<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>'),
+  sortAsc: svgIcon('<path d="M8 14l4-4 4 4"/>'),
+  sortDesc: svgIcon('<path d="M8 10l4 4 4-4"/>'),
+  sortNeutral: svgIcon('<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>'),
+  search: svgIcon('<circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5 21 21"/>'),
+  bell: svgIcon('<path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 7H3s3 0 3-7"/><path d="M10 19a2 2 0 0 0 4 0"/>'),
+  board: svgIcon('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'),
+  more: svgIcon('<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'),
+  copy: svgIcon('<rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V4h12"/>'),
+  close: svgIcon('<path d="M6 6l12 12M18 6 6 18"/>'),
+  chevronDown: svgIcon('<path d="M6 9l6 6 6-6"/>'),
+  back: svgIcon('<path d="M15 6l-6 6 6 6"/>'),
+  changelog: svgIcon('<path d="M8 6h11M8 12h11M8 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'),
+  news: svgIcon('<path d="M7 3h8l4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/><path d="M8 12h8M8 16h5"/>'),
+  "shop-intel": svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M16.5 4.5 19 3l-.5 3"/><path d="M7.5 4.5 5 3l.5 3"/>'),
+};
+
+function iconHtml(name) {
+  return ICONS[name] || ICONS.more;
+}
+
+/* i18n.js */
+/** Platform chrome copy. Products keep their own business strings. */
+
+const OH_I18N = {
+  zh: {
+    loading: "加载中",
+    retry: "重试",
+    empty: "暂无数据",
+    about: "关于",
+    theme: "主题",
+    language: "语言",
+    admin: "管理后台",
+    save: "保存",
+    cancel: "取消",
+    error: "出了问题",
+    board: "看板",
+    more: "更多",
+    refresh: "刷新最新数据",
+    exportView: "外发视图",
+    account: "账户",
+    project: "项目",
+    system: "跟随系统",
+    light: "浅色",
+    dark: "深色",
+    accountPending: "账号体系暂未接入",
+    accountPendingLong: "账号体系暂未接入。",
+    prefsSaved: "主题与界面语言会保存到本机。",
+    openedAs: "打开方式：",
+    standalone: "独立页",
+    shell: "底座内容区",
+    exportOpen: "外发视图",
+    changelog: "更新日志",
+    changelogEmpty: "还没有更新记录",
+    updatedPrefix: "更新",
+    updatedEmpty: "更新 —",
+  },
+  en: {
+    loading: "Loading",
+    retry: "Retry",
+    empty: "No data",
+    about: "About",
+    theme: "Theme",
+    language: "Language",
+    admin: "Admin",
+    save: "Save",
+    cancel: "Cancel",
+    error: "Something went wrong",
+    board: "Board",
+    more: "More",
+    refresh: "Reload latest data",
+    exportView: "Export view",
+    account: "Account",
+    project: "Project",
+    system: "System",
+    light: "Light",
+    dark: "Dark",
+    accountPending: "Account system not connected yet",
+    accountPendingLong: "Account system is not connected yet.",
+    prefsSaved: "Theme and language are saved on this device.",
+    openedAs: "Opened as: ",
+    standalone: "standalone page",
+    shell: "product content area",
+    exportOpen: "export view",
+    changelog: "Changelog",
+    changelogEmpty: "No changelog entries yet",
+    updatedPrefix: "Updated",
+    updatedEmpty: "Updated —",
+  },
+};
+
+function ohReadLocale() {
+  try {
+    const stored = localStorage.getItem("platform-locale") || localStorage.getItem("news-board-ui-lang");
+    return stored === "en" ? "en" : "zh";
+  } catch {
+    return "zh";
+  }
+}
+
+function ohT(key, locale) {
+  const lang = locale === "en" || locale === "zh" ? locale : ohReadLocale();
+  const table = OH_I18N[lang] || OH_I18N.zh;
+  return table[key] || OH_I18N.zh[key] || key;
+}
+
+/* topbar.js */
+/**
+ * Shared product topbar (48px). Zero-build ESM.
+ * Modes: standalone | export. Embedded detection only for preference sync (not a gate).
+ */
+
+const THEME_KEY = "platform-theme";
+const LOCALE_KEY = "platform-locale";
+const LEGACY_THEME = "news-board-theme";
+const LEGACY_LOCALE = "news-board-ui-lang";
+const PROJECT_BTN_MAX = 767;
+const NAV_ADMIN = "oh:navigate-admin";
+
+function readTheme() {
+  return localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME) || "system";
+}
+
+function readLocale() {
+  return localStorage.getItem(LOCALE_KEY) || localStorage.getItem(LEGACY_LOCALE) || "zh";
+}
+
+function applyTheme(theme, { notify = true } = {}) {
+  const t = ["light", "dark", "system"].includes(theme) ? theme : "system";
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem(THEME_KEY, t);
+  if (notify) notifyParent(THEME_KEY, t);
+  return t;
+}
+
+function applyLocale(locale, { notify = true } = {}) {
+  const l = locale === "en" ? "en" : "zh";
+  document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+  localStorage.setItem(LOCALE_KEY, l);
+  if (notify) notifyParent(LOCALE_KEY, l);
+  return l;
+}
+
+function notifyParent(key, value) {
+  if (window.parent === window) return;
+  try {
+    window.parent.postMessage({ source: "platform-preference", key, value }, "*");
+  } catch {
+    /* ignore */
+  }
+}
+
+function isEmbedded() {
+  try {
+    return window.parent !== window;
+  } catch {
+    return true;
+  }
+}
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "className") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k === "html") node.innerHTML = v;
+    else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === "disabled") node.disabled = Boolean(v);
+    else node.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const c of [].concat(children).filter(Boolean)) {
+    node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return node;
+}
+
+function muteNode(node, muted) {
+  if (!node) return;
+  node.classList.toggle("is-muted", muted);
+  if (muted) {
+    node.setAttribute("aria-hidden", "true");
+    node.querySelectorAll("a, button, select, input, textarea").forEach((n) => {
+      if (!n.dataset.prevTabindex) n.dataset.prevTabindex = n.getAttribute("tabindex") || "";
+      n.setAttribute("tabindex", "-1");
+    });
+    if (node.matches?.("a, button, select, input")) node.setAttribute("tabindex", "-1");
+  } else {
+    node.removeAttribute("aria-hidden");
+    node.querySelectorAll("[data-prev-tabindex]").forEach((n) => {
+      const prev = n.dataset.prevTabindex;
+      if (prev) n.setAttribute("tabindex", prev);
+      else n.removeAttribute("tabindex");
+      delete n.dataset.prevTabindex;
+    });
+  }
+}
+
+function openAsText(opts, mode) {
+  const as = opts.openAs || (mode === "export" ? "export" : "standalone");
+  if (as === "export") return ohT("exportOpen");
+  if (as === "shell") return ohT("shell");
+  return ohT("standalone");
+}
+
+function closeBodyMenus() {
+  document.querySelectorAll(".oh-project-menu, .oh-overflow-menu").forEach((n) => n.remove());
+}
+
+function navigateAdmin(opts) {
+  const productId = opts.productId || "";
+  if (isEmbedded()) {
+    try {
+      window.parent.postMessage({ source: NAV_ADMIN, productId }, "*");
+      return;
+    } catch {
+      /* fall through */
+    }
+  }
+  const href = opts.adminHref || opts.admin_entry;
+  if (href) location.href = href;
+}
+
+function projectEntry(item) {
+  if (typeof item === "string") return { id: item, name: item };
+  return { id: String(item?.id || ""), name: String(item?.name || item?.id || "") };
+}
+
+function buildProjectSelect(projects, current, nid) {
+  const wrap = el("label", { className: "oh-topbar__pill oh-topbar__project-native" });
+  const sel = el("select", { id: (nid || ((n) => n))("oh-project-select") });
+  projects.forEach((item) => {
+    const row = projectEntry(item);
+    const opt = el("option", { value: row.id, text: row.name });
+    if (current && current === row.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  wrap.appendChild(sel);
+  return wrap;
+}
+
+function emptyUpdatedText() {
+  return ohT("updatedEmpty");
+}
+
+function normalizeUpdatedAt(value) {
+  if (value == null) return { text: emptyUpdatedText(), title: emptyUpdatedText() };
+  if (typeof value === "string") {
+    const text = value.trim() || emptyUpdatedText();
+    return { text, title: text };
+  }
+  const text = String(value.text || "").trim() || emptyUpdatedText();
+  const title = String(value.title || text).trim() || text;
+  return { text, title };
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {object} opts
+ */
+function mountOhTopbar(root, opts = {}) {
+  if (root && root._ohTopbarApi && typeof root._ohTopbarApi.destroy === "function") {
+    try {
+      root._ohTopbarApi.destroy();
+    } catch {
+      /* ignore */
+    }
+  }
+  const liveOpts = { ...opts };
+  const mode = liveOpts.mode === "export" ? "export" : "standalone";
+  const t = (key) => ohT(key);
+  const idPrefix = liveOpts.idPrefix == null ? "" : String(liveOpts.idPrefix);
+  const nid = (name) => idPrefix + name;
+
+  applyTheme(readTheme(), { notify: false });
+  applyLocale(readLocale(), { notify: false });
+
+  closeBodyMenus();
+  root.innerHTML = "";
+  root.className = "oh-topbar";
+  root.dataset.mode = mode;
+  root.dataset.embedded = String(isEmbedded());
+  root.dataset.openAs = liveOpts.openAs || (mode === "export" ? "export" : "standalone");
+  const hasProjects =
+    Boolean(liveOpts.projectSelect) || (Array.isArray(liveOpts.projects) && liveOpts.projects.length);
+  const noProject = liveOpts.projects === null || !hasProjects;
+  root.classList.toggle("is-no-project", noProject);
+
+  const left = el("div", { className: "oh-topbar__left" });
+  const mid = el("div", { className: "oh-topbar__mid oh-topbar__secondary" });
+  const right = el("div", { className: "oh-topbar__right" });
+
+  const brand = mode === "export" ? liveOpts.exportBrand || liveOpts.brandText : liveOpts.brandText;
+  if (brand !== false) {
+    left.appendChild(el("strong", { className: "oh-topbar__brand", text: brand || "" }));
+  }
+  let subtitleNode = null;
+  if (liveOpts.subtitle) {
+    subtitleNode = el("span", { className: "oh-topbar__sub", text: liveOpts.subtitle });
+    left.appendChild(subtitleNode);
+  }
+
+  let projectSelect = null;
+  let projectBadge = null;
+  if (liveOpts.projects !== null) {
+    if (liveOpts.projectSelect) projectSelect = liveOpts.projectSelect;
+    else if (Array.isArray(liveOpts.projects) && liveOpts.projects.length > 1) {
+      projectSelect = buildProjectSelect(liveOpts.projects, liveOpts.projectId, nid);
+    } else if (Array.isArray(liveOpts.projects) && liveOpts.projects.length === 1) {
+      const only = projectEntry(liveOpts.projects[0]);
+      projectBadge = el("span", {
+        className: "oh-topbar__pill oh-topbar__project-badge",
+        id: nid("oh-project-badge"),
+        text: only.name,
+        title: only.name,
+      });
+    }
+  }
+  // Keep opts alias so the rest of the mount path can mutate live config.
+  opts = liveOpts;
+
+  let projectBtn = null;
+  if (projectSelect) {
+    projectSelect.classList.add("oh-topbar__project-native");
+    left.appendChild(projectSelect);
+    projectBtn = el("button", {
+      type: "button",
+      className: "oh-topbar__project-btn oh-project-btn",
+      id: nid("oh-project-btn"),
+      "aria-haspopup": "listbox",
+      "aria-expanded": "false",
+    });
+    left.appendChild(projectBtn);
+  } else if (projectBadge) {
+    left.appendChild(projectBadge);
+  }
+
+  if (mode !== "export" && opts.showViewSeg !== false) {
+    const viewBoard = opts.forceViewLabels ? "看板" : t("board");
+    const viewAdmin = opts.forceViewLabels ? "管理" : t("admin");
+    const seg = el("div", { className: "oh-topbar__seg oh-segmented oh-view-seg", id: nid("oh-view-seg") }, [
+      el("button", {
+        type: "button",
+        "data-view": "board",
+        "aria-pressed": String((opts.view || "board") === "board"),
+        text: viewBoard,
+        onClick: () => opts.onViewChange && opts.onViewChange("board"),
+      }),
+      el("button", {
+        type: "button",
+        "data-view": "admin",
+        "aria-pressed": String(opts.view === "admin"),
+        text: viewAdmin,
+        onClick: () => {
+          if (opts.onViewChange) opts.onViewChange("admin");
+          if (opts.navigateAdmin !== false) navigateAdmin(opts);
+        },
+      }),
+    ]);
+    left.appendChild(seg);
+  }
+  if (opts.leftExtra) left.appendChild(opts.leftExtra);
+  if (Array.isArray(opts.actions)) {
+    opts.actions.forEach((node) => {
+      if (node) mid.appendChild(node);
+    });
+  }
+
+  if (opts.fxBadge) {
+    const fxNode = opts.fxBadge;
+    if (fxNode && !fxNode.querySelector?.(".oh-topbar__online")) {
+      if (fxNode.classList && fxNode.classList.contains("oh-topbar__fx")) {
+        const text = fxNode.textContent || "";
+        fxNode.textContent = "";
+        fxNode.appendChild(el("span", { className: "oh-topbar__online", "aria-hidden": "true" }));
+        fxNode.appendChild(el("span", { className: "oh-topbar__fx-text", text }));
+      }
+    }
+    mid.appendChild(fxNode);
+  }
+  if (opts.displaySeg) mid.appendChild(opts.displaySeg);
+  let updatedNode = null;
+  if (opts.updatedAt !== undefined && opts.updatedAt !== false) {
+    const initial = normalizeUpdatedAt(opts.updatedAt === true ? null : opts.updatedAt);
+    updatedNode = el("span", {
+      className: "oh-topbar__updated",
+      id: nid("oh-updated"),
+      text: initial.text,
+      title: initial.title,
+    });
+    mid.appendChild(updatedNode);
+  }
+  if (opts.onRefresh) {
+    mid.appendChild(
+      el("button", {
+        type: "button",
+        className: "oh-icon-btn oh-refresh",
+        id: nid("oh-refresh"),
+        title: t("refresh"),
+        "aria-label": t("refresh"),
+        html: iconHtml("refresh"),
+        onClick: opts.onRefresh,
+      })
+    );
+  }
+  if (mode !== "export" && opts.exportHref) {
+    mid.appendChild(
+      el("a", {
+        className: "oh-icon-btn oh-export",
+        id: nid("oh-export"),
+        href: opts.exportHref,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        title: t("exportView"),
+        "aria-label": t("exportView"),
+        html: iconHtml("export"),
+      })
+    );
+  }
+  if (opts.midExtra) mid.appendChild(opts.midExtra);
+  const overflowItems = Array.isArray(opts.overflowItems) ? opts.overflowItems.filter((item) => item && item.node) : [];
+  overflowItems.forEach((item) => {
+    if (item.node && !mid.contains(item.node) && !left.contains(item.node)) mid.appendChild(item.node);
+  });
+
+  const overflowBtn = el("button", {
+    type: "button",
+    className: "oh-icon-btn oh-topbar__overflow oh-overflow",
+    id: nid("oh-overflow"),
+    title: t("more"),
+    "aria-label": t("more"),
+    "aria-expanded": "false",
+    html: iconHtml("more"),
+  });
+
+  right.appendChild(el("span", { className: "oh-topbar__divider", "aria-hidden": "true" }));
+
+  const themeCycle = ["system", "light", "dark"];
+  const themeBtn = el("button", {
+    type: "button",
+    className: "oh-icon-btn oh-theme",
+    id: nid("oh-theme"),
+    title: t(readTheme() === "light" || readTheme() === "dark" ? readTheme() : "system"),
+    "aria-label": t(readTheme() === "light" || readTheme() === "dark" ? readTheme() : "system"),
+    html: iconHtml(readTheme() === "dark" ? "themeDark" : readTheme() === "light" ? "themeLight" : "themeSystem"),
+    onClick: () => {
+      const cur = readTheme();
+      const next = themeCycle[(themeCycle.indexOf(cur) + 1) % themeCycle.length];
+      applyTheme(next);
+      themeBtn.title = t(next);
+      themeBtn.setAttribute("aria-label", t(next));
+      themeBtn.innerHTML = iconHtml(next === "dark" ? "themeDark" : next === "light" ? "themeLight" : "themeSystem");
+      if (opts.onThemeChange) opts.onThemeChange(next);
+    },
+  });
+  right.appendChild(themeBtn);
+
+  const changelogCfg = opts.changelog && typeof opts.changelog === "object" ? opts.changelog : null;
+  const changelogEntries = changelogCfg && Array.isArray(changelogCfg.entries) ? changelogCfg.entries : [];
+  const changelogSeenKey = (changelogCfg && changelogCfg.seenKey) || "oh-changelog-seen";
+  const changelogVersion = String(
+    (changelogCfg && changelogCfg.version) ||
+      (changelogEntries[0] && (changelogEntries[0].version || changelogEntries[0].date || changelogEntries[0].title)) ||
+      ""
+  );
+  function changelogSeen() {
+    try {
+      return localStorage.getItem(changelogSeenKey) || "";
+    } catch {
+      return "";
+    }
+  }
+  function markChangelogSeen() {
+    if (!changelogVersion) return;
+    try {
+      localStorage.setItem(changelogSeenKey, changelogVersion);
+    } catch {
+      /* ignore */
+    }
+  }
+  const changelogPanel = el("div", {
+    className: "oh-changelog-panel",
+    id: nid("oh-changelog-panel"),
+    hidden: true,
+    role: "dialog",
+    "aria-labelledby": nid("oh-changelog-title"),
+  });
+  function fillChangelog() {
+    changelogPanel.replaceChildren(el("h3", { id: nid("oh-changelog-title"), text: t("changelog") }));
+    if (!changelogEntries.length) {
+      changelogPanel.appendChild(el("p", { text: t("changelogEmpty") }));
+      return;
+    }
+    changelogEntries.forEach((item) => {
+      const block = el("article", { className: "oh-changelog-item" });
+      const heading = [item.date || item.version, item.title].filter(Boolean).join(" · ");
+      block.appendChild(el("strong", { text: heading || t("changelog") }));
+      [].concat(item.body || []).forEach((line) => {
+        const text = String(line || "");
+        if (text && text !== String(item.title || "")) block.appendChild(el("p", { text }));
+      });
+      changelogPanel.appendChild(block);
+    });
+  }
+  fillChangelog();
+  const changelogDot = el("span", { className: "oh-changelog-dot", hidden: true, "aria-hidden": "true" });
+  const changelogBtn = el("button", {
+    type: "button",
+    className: "oh-icon-btn oh-changelog-btn oh-changelog",
+    id: nid("oh-changelog"),
+    title: t("changelog"),
+    "aria-label": t("changelog"),
+    "aria-expanded": "false",
+    "aria-controls": nid("oh-changelog-panel"),
+    html: iconHtml("changelog"),
+    hidden: !changelogCfg,
+    onClick: (ev) => {
+      ev.stopPropagation();
+      markChangelogSeen();
+      changelogDot.hidden = true;
+      if (changelogCfg && typeof changelogCfg.onOpen === "function") {
+        changelogCfg.onOpen();
+        return;
+      }
+      const open = changelogPanel.hidden;
+      changelogPanel.hidden = !open;
+      changelogBtn.setAttribute("aria-expanded", String(open));
+      changelogBtn.classList.toggle("on", open);
+    },
+  });
+  changelogBtn.appendChild(changelogDot);
+  if (changelogCfg) {
+    changelogDot.hidden = !changelogVersion || changelogSeen() === changelogVersion;
+    right.appendChild(changelogBtn);
+  }
+
+  const localeBtn = el("button", {
+    type: "button",
+    className: "oh-icon-btn oh-locale",
+    id: nid("oh-locale"),
+    title: readLocale() === "en" ? "中文" : "English",
+    "aria-label": readLocale() === "en" ? "中文" : "English",
+    html: iconHtml("locale"),
+    onClick: () => {
+      const next = readLocale() === "en" ? "zh" : "en";
+      applyLocale(next);
+      localeBtn.title = next === "en" ? "中文" : "English";
+      localeBtn.setAttribute("aria-label", next === "en" ? "中文" : "English");
+      api.applyLabels();
+      if (opts.onLocaleChange) opts.onLocaleChange(next);
+      if (opts.remountOnLocale) mountOhTopbar(root, { ...opts, view: opts.view });
+    },
+  });
+  right.appendChild(localeBtn);
+
+  const prefs = el("div", {
+    className: "oh-prefs-panel",
+    id: nid("oh-prefs"),
+    hidden: true,
+    role: "dialog",
+    "aria-labelledby": nid("oh-prefs-title"),
+  });
+
+  const settingsBtn = el("button", {
+    type: "button",
+    className: "oh-icon-btn oh-settings",
+    id: nid("oh-settings"),
+    title: t("about"),
+    "aria-label": t("about"),
+    "aria-expanded": "false",
+    "aria-controls": nid("oh-prefs"),
+    html: iconHtml("about"),
+    onClick: (ev) => {
+      ev.stopPropagation();
+      setPrefsOpen(prefs.hidden);
+    },
+  });
+  right.appendChild(settingsBtn);
+
+  const userBtn = el("button", {
+    type: "button",
+    className: "oh-icon-btn oh-user",
+    id: nid("oh-user"),
+    title: t("account"),
+    "aria-label": t("account"),
+    html: iconHtml("user"),
+    onClick: () => {
+      let toast = document.getElementById("oh-toast") || document.getElementById("si-toast");
+      if (!toast) {
+        toast = el("div", { id: "oh-toast", className: "oh-toast si-toast", hidden: true });
+        document.body.appendChild(toast);
+      }
+      toast.textContent = t("accountPending");
+      toast.hidden = false;
+      toast.style.zIndex = "90";
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.hidden = true;
+      }, 2800);
+    },
+  });
+  right.appendChild(userBtn);
+
+  root.append(left, overflowBtn, mid, right, prefs, changelogPanel);
+
+  function currentProjectName() {
+    const sel = projectSelect && projectSelect.querySelector("select");
+    if (!sel) return "";
+    const opt = sel.selectedOptions && sel.selectedOptions[0];
+    return (opt && opt.textContent) || sel.value || "";
+  }
+
+  function syncProjectButton() {
+    if (!projectBtn) return;
+    const name = currentProjectName();
+    projectBtn.textContent = name || t("project");
+    projectBtn.title = name || t("project");
+    projectBtn.setAttribute("aria-label", `${t("project")} ${name}`.trim());
+  }
+
+  function setProjectMenuOpen(open) {
+    closeBodyMenus();
+    if (projectBtn) projectBtn.setAttribute("aria-expanded", "false");
+    overflowBtn.setAttribute("aria-expanded", "false");
+    if (!open || !projectSelect) return;
+    const sel = projectSelect.querySelector("select");
+    if (!sel) return;
+    const menu = el("div", { className: "oh-project-menu", role: "listbox", id: nid("oh-project-menu") });
+    [...sel.options].forEach((opt) => {
+      const item = el("button", {
+        type: "button",
+        className: "oh-project-menu__item",
+        role: "option",
+        "aria-selected": String(opt.selected),
+        text: opt.textContent,
+        onClick: () => {
+          if (sel.value !== opt.value) {
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          syncProjectButton();
+          setProjectMenuOpen(false);
+          projectBtn.focus();
+        },
+      });
+      menu.appendChild(item);
+    });
+    document.body.appendChild(menu);
+    const box = projectBtn.getBoundingClientRect();
+    menu.style.top = `${Math.round(box.bottom + 6)}px`;
+    menu.style.left = `${Math.round(Math.min(box.left, window.innerWidth - menu.offsetWidth - 8))}px`;
+    projectBtn.setAttribute("aria-expanded", "true");
+  }
+
+  if (projectBtn) {
+    projectBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const open = projectBtn.getAttribute("aria-expanded") !== "true";
+      setProjectMenuOpen(open);
+    });
+    const sel = projectSelect.querySelector("select");
+    if (sel) {
+      sel.addEventListener("change", () => {
+        syncProjectButton();
+        if (opts.onProjectChange) opts.onProjectChange(sel.value);
+      });
+    }
+    syncProjectButton();
+  }
+
+  function fillPrefs() {
+    prefs.innerHTML = "";
+    prefs.append(
+      el("h3", { id: nid("oh-prefs-title"), text: t("about") }),
+      el("p", { text: t("prefsSaved") }),
+      el("p", { text: t("openedAs") + openAsText(opts, mode) }),
+      el("p", { text: t("accountPendingLong") })
+    );
+  }
+
+  function setPrefsOpen(open) {
+    prefs.hidden = !open;
+    settingsBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      fillPrefs();
+      const closeBtn = prefs.querySelector("button, [href]");
+      if (closeBtn) closeBtn.focus();
+    } else {
+      settingsBtn.focus();
+    }
+  }
+
+  fillPrefs();
+
+  function overflowedRight() {
+    return [
+      userBtn,
+      settingsBtn,
+      changelogCfg ? changelogBtn : null,
+      themeBtn,
+      localeBtn,
+      mid.querySelector(".oh-refresh"),
+    ].filter(Boolean);
+  }
+
+  function foldTextNodes(folded) {
+    [subtitleNode, updatedNode].forEach((node) => {
+      if (!node) return;
+      node.classList.toggle("is-folded", folded);
+      muteNode(node, folded);
+    });
+  }
+
+  function restoreTextNodes() {
+    [subtitleNode, updatedNode].forEach((node) => {
+      if (!node) return;
+      node.classList.remove("is-folded");
+      muteNode(node, false);
+    });
+  }
+
+  function visibleBox(node) {
+    if (!node || node.hidden || node.classList.contains("is-collapsed")) return null;
+    const cs = getComputedStyle(node);
+    if (cs.display === "none" || cs.visibility === "hidden") return null;
+    const r = node.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    return r;
+  }
+
+  function boxesOverlap(a, b) {
+    return !(a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5);
+  }
+
+  function projectControl() {
+    if (projectBtn && !projectBtn.hidden) return projectBtn;
+    if (projectBadge && !projectBadge.hidden) return projectBadge;
+    return null;
+  }
+
+  function projectTruncated() {
+    const node = projectControl();
+    if (!node) return false;
+    const style = getComputedStyle(node);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    const maxW = parseFloat(style.maxWidth);
+    // At the CSS max-width cap, ellipsis is the intended stop for long names.
+    if (Number.isFinite(maxW) && node.clientWidth + 1 >= maxW) return false;
+    return node.scrollWidth > node.clientWidth + 1;
+  }
+
+  function topbarCrowded() {
+    if (root.scrollWidth > root.clientWidth + 1) return true;
+    // Only leaf controls — segment wrappers contain their buttons and would
+    // false-positive as "overlap" against those children.
+    const nodes = [
+      ...left.querySelectorAll("button, a, .oh-topbar__project-btn"),
+      overflowBtn,
+      ...mid.querySelectorAll("button, a, .oh-topbar__fx"),
+      ...right.querySelectorAll("button"),
+    ];
+    const boxes = [];
+    for (const node of nodes) {
+      const box = visibleBox(node);
+      if (box) boxes.push(box);
+    }
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        if (boxesOverlap(boxes[i], boxes[j])) return true;
+      }
+    }
+    return false;
+  }
+
+  function layoutProject() {
+    const useBtn = window.innerWidth <= PROJECT_BTN_MAX && !!projectBtn;
+    root.classList.toggle("is-project-btn", useBtn);
+    if (projectSelect) muteNode(projectSelect, useBtn);
+    if (projectBtn) {
+      projectBtn.hidden = !useBtn;
+      muteNode(projectBtn, !useBtn);
+    }
+    if (!useBtn) setProjectMenuOpen(false);
+    syncProjectButton();
+  }
+
+  function overflowProductNodes() {
+    return overflowItems.map((item) => item.node).filter(Boolean);
+  }
+
+  function restoreOverflowNodes() {
+    restoreTextNodes();
+    overflowedRight().forEach((n) => {
+      muteNode(n, false);
+      n.classList.remove("is-collapsed");
+    });
+    overflowProductNodes().forEach((node) => {
+      node.classList.remove("is-collapsed");
+      muteNode(node, false);
+    });
+  }
+
+  function collectOverflowMenuItems() {
+    const extras = [];
+    const refresh = mid.querySelector(".oh-refresh");
+    if (refresh && refresh.classList.contains("is-collapsed")) extras.push({ node: refresh, label: t("refresh") });
+    const exp = mid.querySelector(".oh-export");
+    if (exp && (exp.classList.contains("is-collapsed") || getComputedStyle(exp).display === "none")) {
+      extras.push({ node: exp, label: t("exportView") });
+    }
+    [".oh-topbar__fx", "#display-seg"].forEach((sel) => {
+      const node = mid.querySelector(sel);
+      if (node && !node.hidden && getComputedStyle(node).display === "none") {
+        extras.push({ node, label: node.title || node.getAttribute("aria-label") || t("more") });
+      }
+    });
+    overflowItems.forEach((item) => {
+      const node = item.node;
+      if (!node || node.hidden) return;
+      if (node.classList.contains("is-collapsed") || getComputedStyle(node).display === "none") {
+        extras.push({ node, label: item.label || node.title || node.getAttribute("aria-label") || node.textContent || t("more") });
+      }
+    });
+    if (localeBtn.classList.contains("is-collapsed")) extras.push({ node: localeBtn, label: localeBtn.title });
+    if (themeBtn.classList.contains("is-collapsed")) extras.push({ node: themeBtn, label: themeBtn.title });
+    if (settingsBtn && settingsBtn.classList.contains("is-collapsed")) extras.push({ node: settingsBtn, label: settingsBtn.title });
+    if (userBtn.classList.contains("is-collapsed")) extras.push({ node: userBtn, label: userBtn.title });
+    if (changelogCfg && changelogBtn.classList.contains("is-collapsed")) extras.push({ node: changelogBtn, label: changelogBtn.title });
+    return extras.filter((item) => item.node);
+  }
+
+  function layoutOverflow() {
+    restoreOverflowNodes();
+    root.classList.remove("has-overflow-items");
+    overflowBtn.hidden = true;
+    muteNode(overflowBtn, true);
+    overflowBtn.setAttribute("aria-expanded", "false");
+    root._overflowMenuItems = [];
+    root._overflowHidden = [];
+
+    const fits = () => !topbarCrowded() && !projectTruncated();
+    // Prefer hiding non-interactive text before collapsing usable buttons.
+    if (!fits() && subtitleNode) {
+      subtitleNode.classList.add("is-folded");
+      muteNode(subtitleNode, true);
+    }
+    if (!fits() && updatedNode) {
+      updatedNode.classList.add("is-folded");
+      muteNode(updatedNode, true);
+    }
+
+    const narrow = window.innerWidth <= 767;
+    if (!narrow) return;
+
+    overflowItems.forEach((item) => {
+      if (!item.node || item.node.hidden) return;
+      item.node.classList.add("is-collapsed");
+      muteNode(item.node, true);
+    });
+
+    const refresh = mid.querySelector(".oh-refresh");
+    const order = [userBtn, settingsBtn, changelogCfg ? changelogBtn : null, themeBtn, localeBtn, refresh].filter(
+      Boolean
+    );
+    const hidden = [];
+    if (!fits()) {
+      for (const node of order) {
+        if (fits()) break;
+        if (node.classList.contains("is-collapsed")) continue;
+        node.classList.add("is-collapsed");
+        muteNode(node, true);
+        hidden.push(node);
+      }
+    }
+    // All collapsible icons are already in …; stop even if a capped long name still ellipsizes.
+    const menuItems = collectOverflowMenuItems();
+    root._overflowHidden = hidden;
+    root._overflowMenuItems = menuItems;
+    if (menuItems.length) {
+      root.classList.add("has-overflow-items");
+      overflowBtn.hidden = false;
+      muteNode(overflowBtn, false);
+    }
+  }
+
+  function openOverflowMenu() {
+    const extras = root._overflowMenuItems || collectOverflowMenuItems();
+    if (!extras.length) return;
+    closeBodyMenus();
+    overflowBtn.setAttribute("aria-expanded", "true");
+    const menu = el("div", { className: "oh-overflow-menu", id: nid("oh-overflow-menu"), role: "menu" });
+    extras.forEach((item) => {
+      menu.appendChild(
+        el("button", {
+          type: "button",
+          className: "oh-overflow-menu__item",
+          role: "menuitem",
+          text: item.label,
+          onClick: () => {
+            item.node.click();
+            overflowBtn.setAttribute("aria-expanded", "false");
+            closeBodyMenus();
+          },
+        })
+      );
+    });
+    document.body.appendChild(menu);
+    const box = overflowBtn.getBoundingClientRect();
+    menu.style.top = `${Math.round(box.bottom + 6)}px`;
+    menu.style.left = `${Math.round(Math.max(8, box.right - menu.offsetWidth))}px`;
+  }
+
+  overflowBtn.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const open = overflowBtn.getAttribute("aria-expanded") !== "true";
+    if (open) openOverflowMenu();
+    else {
+      overflowBtn.setAttribute("aria-expanded", "false");
+      closeBodyMenus();
+    }
+  });
+
+  const onDoc = (ev) => {
+    if (!prefs.hidden && !root.contains(ev.target) && !prefs.contains(ev.target)) setPrefsOpen(false);
+    if (!changelogPanel.hidden && !root.contains(ev.target) && !changelogPanel.contains(ev.target)) {
+      changelogPanel.hidden = true;
+      changelogBtn.setAttribute("aria-expanded", "false");
+      changelogBtn.classList.remove("on");
+    }
+    if (!ev.target.closest?.(".oh-project-menu, .oh-project-btn, .oh-overflow-menu, .oh-overflow")) {
+      closeBodyMenus();
+      if (projectBtn) projectBtn.setAttribute("aria-expanded", "false");
+      overflowBtn.setAttribute("aria-expanded", "false");
+    }
+  };
+  const onKey = (ev) => {
+    if (ev.key !== "Escape") return;
+    if (!prefs.hidden) {
+      setPrefsOpen(false);
+      ev.preventDefault();
+      return;
+    }
+    if (!changelogPanel.hidden) {
+      changelogPanel.hidden = true;
+      changelogBtn.setAttribute("aria-expanded", "false");
+      changelogBtn.classList.remove("on");
+      ev.preventDefault();
+      return;
+    }
+    if (document.getElementById(nid("oh-project-menu")) || document.getElementById(nid("oh-overflow-menu"))) {
+      closeBodyMenus();
+      if (projectBtn) {
+        projectBtn.setAttribute("aria-expanded", "false");
+        projectBtn.focus();
+      }
+      overflowBtn.setAttribute("aria-expanded", "false");
+    }
+  };
+  const onResize = () => {
+    layoutProject();
+    layoutOverflow();
+  };
+  document.addEventListener("click", onDoc);
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("resize", onResize);
+
+  const onMsg = (ev) => {
+    if (ev.source !== window.parent) return;
+    const data = ev.data || {};
+    if (data.source !== "platform-preference") return;
+    if (data.key === THEME_KEY) applyTheme(data.value, { notify: false });
+    if (data.key === LOCALE_KEY) {
+      const next = data.value === "en" ? "en" : "zh";
+      const prev = readLocale();
+      applyLocale(next, { notify: false });
+      api.applyLabels();
+      if (next === prev) return;
+      if (opts.onLocaleChange) opts.onLocaleChange(next);
+      if (opts.remountOnLocale) mountOhTopbar(root, { ...opts, view: opts.view });
+    }
+  };
+  window.addEventListener("message", onMsg);
+
+  const api = {
+    root,
+    applyLabels() {
+      const viewBoard = opts.forceViewLabels ? "看板" : t("board");
+      const viewAdmin = opts.forceViewLabels ? "管理" : t("admin");
+      root.querySelectorAll(".oh-view-seg button").forEach((b) => {
+        b.textContent = b.dataset.view === "admin" ? viewAdmin : viewBoard;
+      });
+      const refresh = mid.querySelector(".oh-refresh");
+      if (refresh) {
+        refresh.title = t("refresh");
+        refresh.setAttribute("aria-label", t("refresh"));
+      }
+      const exp = mid.querySelector(".oh-export");
+      if (exp) {
+        exp.title = t("exportView");
+        exp.setAttribute("aria-label", t("exportView"));
+      }
+      overflowBtn.title = t("more");
+      overflowBtn.setAttribute("aria-label", t("more"));
+      settingsBtn.title = t("about");
+      settingsBtn.setAttribute("aria-label", t("about"));
+      userBtn.title = t("account");
+      userBtn.setAttribute("aria-label", t("account"));
+      if (changelogCfg) {
+        changelogBtn.title = t("changelog");
+        changelogBtn.setAttribute("aria-label", t("changelog"));
+        fillChangelog();
+      }
+      localeBtn.title = readLocale() === "en" ? "中文" : "English";
+      localeBtn.setAttribute("aria-label", localeBtn.title);
+      themeBtn.title = t(readTheme() === "light" || readTheme() === "dark" ? readTheme() : "system");
+      themeBtn.setAttribute("aria-label", themeBtn.title);
+      fillPrefs();
+      if (updatedNode) {
+        const empty = emptyUpdatedText();
+        if (!updatedNode.textContent || updatedNode.textContent === "更新 —" || updatedNode.textContent === "Updated —") {
+          updatedNode.textContent = empty;
+          updatedNode.title = empty;
+        } else if (updatedNode.textContent.startsWith("更新 ") || updatedNode.textContent.startsWith("Updated ")) {
+          const rest = updatedNode.textContent.replace(/^(更新|Updated)\s+/, "");
+          updatedNode.textContent = `${t("updatedPrefix")} ${rest}`;
+        }
+      }
+      syncProjectButton();
+      layoutProject();
+      layoutOverflow();
+    },
+    setView(view) {
+      root.querySelectorAll(".oh-view-seg button").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.view === view));
+      });
+    },
+    setFxText(text, meta = {}) {
+      let badge = mid.querySelector(".oh-topbar__fx");
+      if (!badge) {
+        badge = el("span", { className: "oh-topbar__fx" }, [
+          el("span", { className: "oh-topbar__online", "aria-hidden": "true" }),
+          el("span", { className: "oh-topbar__fx-text", text: text || "" }),
+        ]);
+        const anchor = updatedNode || mid.querySelector(".oh-refresh") || mid.firstChild;
+        if (anchor) mid.insertBefore(badge, anchor);
+        else mid.appendChild(badge);
+      } else {
+        let label = badge.querySelector(".oh-topbar__fx-text");
+        if (!label) {
+          if (!badge.querySelector(".oh-topbar__online")) {
+            badge.insertBefore(
+              el("span", { className: "oh-topbar__online", "aria-hidden": "true" }),
+              badge.firstChild
+            );
+          }
+          label = el("span", { className: "oh-topbar__fx-text" });
+          badge.appendChild(label);
+        }
+        label.textContent = text || "";
+      }
+      if (meta && meta.title) {
+        badge.title = meta.title;
+        badge.setAttribute("aria-label", meta.title);
+      }
+    },
+    setUpdatedAt(text, title) {
+      const next =
+        arguments.length === 0
+          ? normalizeUpdatedAt(null)
+          : normalizeUpdatedAt({
+              text: text == null || text === "" ? emptyUpdatedText() : String(text),
+              title: title == null || title === "" ? String(text || emptyUpdatedText()) : String(title),
+            });
+      liveOpts.updatedAt = next;
+      if (!updatedNode) {
+        updatedNode = el("span", {
+          className: "oh-topbar__updated",
+          id: nid("oh-updated"),
+          text: next.text,
+          title: next.title,
+        });
+        const refresh = mid.querySelector(".oh-refresh");
+        if (refresh) mid.insertBefore(updatedNode, refresh);
+        else mid.appendChild(updatedNode);
+      } else {
+        updatedNode.textContent = next.text;
+        updatedNode.title = next.title;
+      }
+      layoutOverflow();
+    },
+    setSubtitle(text) {
+      const value = text == null ? "" : String(text);
+      liveOpts.subtitle = value;
+      if (!value) {
+        if (subtitleNode) {
+          subtitleNode.remove();
+          subtitleNode = null;
+        }
+        layoutOverflow();
+        return;
+      }
+      if (!subtitleNode) {
+        subtitleNode = el("span", { className: "oh-topbar__sub", text: value });
+        const brandNode = left.querySelector(".oh-topbar__brand");
+        if (brandNode && brandNode.nextSibling) left.insertBefore(subtitleNode, brandNode.nextSibling);
+        else if (brandNode) brandNode.after(subtitleNode);
+        else left.insertBefore(subtitleNode, left.firstChild);
+      } else {
+        subtitleNode.textContent = value;
+      }
+      layoutOverflow();
+    },
+    setProjects(projects, projectId) {
+      const rows = Array.isArray(projects) ? projects.map(projectEntry).filter((row) => row.id) : [];
+      const nextId = projectId == null ? liveOpts.projectId : projectId;
+      liveOpts.projects = rows;
+      liveOpts.projectId = nextId;
+      liveOpts.projectSelect = undefined;
+      const remounted = mountOhTopbar(root, liveOpts);
+      return remounted;
+    },
+    setBoardChromeVisible(visible) {
+      const show = visible !== false;
+      mid.querySelectorAll(".oh-topbar__fx, #display-seg, .oh-topbar__seg[data-role=display]").forEach((n) => {
+        n.hidden = !show;
+      });
+      if (opts.displaySeg) opts.displaySeg.hidden = !show;
+      if (opts.fxBadge) opts.fxBadge.hidden = !show;
+      root.dataset.boardChrome = show ? "1" : "0";
+      layoutOverflow();
+    },
+    destroy() {
+      document.removeEventListener("click", onDoc);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("message", onMsg);
+      closeBodyMenus();
+      if (root._ohTopbarApi === api) root._ohTopbarApi = null;
+    },
+  };
+
+  root._ohTopbarApi = api;
+  layoutProject();
+  layoutOverflow();
+  requestAnimationFrame(() => {
+    layoutProject();
+    layoutOverflow();
+  });
+  return api;
+}
+
+  global.OHShared = {
+    ICONS: ICONS,
+    iconHtml: iconHtml,
+    OH_I18N: OH_I18N,
+    ohReadLocale: ohReadLocale,
+    ohT: ohT,
+    mountOhTopbar: mountOhTopbar,
+    applyTheme: applyTheme,
+    applyLocale: applyLocale,
+    readTheme: readTheme,
+    readLocale: readLocale,
+    isEmbedded: isEmbedded
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+(function (global) {
+"use strict";
+/* dom.js */
+/** Safe DOM helpers — never use innerHTML for business text. */
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "className") node.className = v;
+    else if (k === "text") node.textContent = String(v);
+    else if (k === "dataset" && typeof v === "object") {
+      for (const [dk, dv] of Object.entries(v)) node.dataset[dk] = String(dv);
+    } else if (k.startsWith("on") && typeof v === "function") {
+      node.addEventListener(k.slice(2).toLowerCase(), v);
+    } else if (k === "checked" || k === "disabled" || k === "hidden" || k === "selected") {
+      node[k] = Boolean(v);
+    } else {
+      node.setAttribute(k, String(v));
+    }
+  }
+  const list = Array.isArray(children) ? children : [children];
+  for (const c of list) {
+    if (c == null || c === false) continue;
+    if (typeof c === "string" || typeof c === "number") node.appendChild(document.createTextNode(String(c)));
+    else node.appendChild(c);
+  }
+  return node;
+}
+
+function text(value) {
+  return document.createTextNode(value == null ? "" : String(value));
+}
+
+function clear(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+
+function attr(node, name, value) {
+  if (value == null || value === false) node.removeAttribute(name);
+  else node.setAttribute(name, String(value));
+}
+
+/* http.js */
+/** AbortController channels, timeout fetch, optional Bearer. */
+
+const controllers = new Map();
+
+function errorMessage(data, statusText, status) {
+  const detail = data && data.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) return detail.map((d) => d.msg || JSON.stringify(d)).join("; ");
+  return statusText || `HTTP ${status}`;
+}
+
+function withAuth(opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (opts.body && !headers["Content-Type"] && !(opts.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+  }
+  if (opts.token) headers.Authorization = "Bearer " + opts.token;
+  return headers;
+}
+
+async function apiFetch(key, path, opts = {}) {
+  const prev = controllers.get(key);
+  if (prev) prev.abort();
+  const ac = new AbortController();
+  controllers.set(key, ac);
+  const headers = withAuth(opts);
+  try {
+    const r = await fetch(path, { ...opts, headers, signal: ac.signal });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const err = new Error(errorMessage(data, r.statusText, r.status));
+      err.status = r.status;
+      throw err;
+    }
+    return data;
+  } finally {
+    if (controllers.get(key) === ac) controllers.delete(key);
+  }
+}
+
+function abortAll() {
+  for (const ac of controllers.values()) ac.abort();
+  controllers.clear();
+}
+
+async function fetchJsonTimeout(path, ms = 8000, opts = {}) {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), ms);
+  const headers = withAuth(opts);
+  try {
+    const r = await fetch(path, { ...opts, headers, signal: ac.signal });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const err = new Error(errorMessage(data, r.statusText, r.status));
+      err.status = r.status;
+      throw err;
+    }
+    return data;
+  } catch (e) {
+    if (e && e.name === "AbortError") {
+      const err = new Error("timeout");
+      err.name = "TimeoutError";
+      throw err;
+    }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* query-state.js */
+/** Generic query-string helpers. No board-specific sort mapping. */
+
+function readQuery(search = location.search) {
+  const raw = String(search || "");
+  return new URLSearchParams(raw.startsWith("?") ? raw.slice(1) : raw);
+}
+
+function pick(search, keys) {
+  const sp = readQuery(search);
+  const out = {};
+  for (const k of keys || []) {
+    const v = sp.get(k);
+    out[k] = v == null ? "" : v;
+  }
+  return out;
+}
+
+function writeQuery(whitelist, values = {}, { replace = true, keep = [] } = {}) {
+  const sp = new URLSearchParams(location.search);
+  const allow = new Set(whitelist || []);
+  for (const k of allow) {
+    if (keep.includes(k)) continue;
+    sp.delete(k);
+  }
+  for (const k of allow) {
+    if (keep.includes(k)) continue;
+    const v = values[k];
+    if (v == null || v === "" || v === false) continue;
+    sp.set(k, String(v));
+  }
+  const qs = sp.toString();
+  const url = qs ? `${location.pathname}?${qs}` : location.pathname;
+  if (replace) history.replaceState(null, "", url);
+  else history.pushState(null, "", url);
+  return url;
+}
+
+/* page-frame.js */
+
+/**
+ * Business-agnostic page frame.
+ * Default is no scrolling. contentScroll=inner declares one inner scroller via scrollRoot;
+ * it does not make .oh-page-content scroll.
+ */
+function bindScrollRoot(node) {
+  if (!node) return node;
+  node.classList.add("oh-page-scroll");
+  return node;
+}
+
+function createPageFrame({ toolbar = [], contentScroll = "none", scrollRoot = null } = {}) {
+  const mode = contentScroll === "inner" ? "inner" : "none";
+  const frame = el("div", { className: "oh-page-frame" });
+  frame.dataset.contentScroll = mode;
+  const bar = el("div", { className: "oh-page-toolbar" });
+  const content = el("div", { className: "oh-page-content" });
+  for (const node of [].concat(toolbar).filter(Boolean)) bar.appendChild(node);
+  frame.append(bar, content);
+
+  function setScrollRoot(node) {
+    if (mode !== "inner") return node;
+    return bindScrollRoot(node);
+  }
+
+  if (scrollRoot) setScrollRoot(scrollRoot);
+  return { frame, toolbar: bar, content, setScrollRoot };
+}
+
+/* state-banner.js */
+
+function renderStateBanner(root, { status, message, onRetry, retryLabel } = {}) {
+  clear(root);
+  if (!status || status === "ready") {
+    root.hidden = true;
+    return;
+  }
+  root.hidden = false;
+  const cls = status === "error" ? "state-banner error" : status === "empty" ? "state-banner empty" : "state-banner loading";
+  const row = el("div", { className: cls }, [
+    el("span", { text: message || (status === "loading" ? "加载中…" : status === "empty" ? "暂无数据" : "加载失败") }),
+  ]);
+  if (status === "error" && onRetry) {
+    row.appendChild(el("button", { type: "button", className: "btn wide", onClick: onRetry, text: retryLabel || "重试" }));
+  }
+  root.appendChild(row);
+}
+
+/* pagination.js */
+
+const PAGER_COPY = {
+  zh: {
+    perPage: "每页 ",
+    pageSize: "每页条数",
+    prev: "上一页",
+    next: "下一页",
+    info: (page, pages, total) => `${page}/${pages} · 共 ${total}`,
+  },
+  en: {
+    perPage: "Per page ",
+    pageSize: "Rows per page",
+    prev: "Previous",
+    next: "Next",
+    info: (page, pages, total) => `${page}/${pages} · ${total} total`,
+  },
+};
+
+function renderPagination(root, { total = 0, limit = 50, offset = 0, sizes, onChange, locale = "zh" } = {}) {
+  clear(root);
+  if (!total) {
+    root.hidden = true;
+    return;
+  }
+  root.hidden = false;
+  const copy = locale === "en" ? PAGER_COPY.en : PAGER_COPY.zh;
+  const page = Math.floor(offset / limit) + 1;
+  const pages = Math.max(1, Math.ceil(total / limit));
+  const wrap = el("div", { className: "pager board-pager-inner" });
+  const choices = Array.isArray(sizes) && sizes.length ? sizes : [50, 100, 200];
+
+  const left = el("div", { className: "pager-left" });
+  const size = el(
+    "select",
+    {
+      "aria-label": copy.pageSize,
+      onChange: (e) => onChange({ limit: Number(e.target.value), offset: 0 }),
+    },
+    choices.map((n) => el("option", { value: String(n), selected: limit === n, text: String(n) }))
+  );
+  left.append(el("label", {}, [el("span", { text: copy.perPage }), size]));
+
+  const right = el("div", { className: "pager-right" }, [
+    el("button", {
+      type: "button",
+      className: "oh-btn oh-ak-btn",
+      disabled: offset <= 0,
+      text: copy.prev,
+      onClick: () => onChange({ offset: Math.max(0, offset - limit) }),
+    }),
+    el("span", { id: "page-info", text: copy.info(page, pages, total) }),
+    el("button", {
+      type: "button",
+      className: "oh-btn oh-ak-btn",
+      disabled: offset + limit >= total,
+      text: copy.next,
+      onClick: () => onChange({ offset: offset + limit }),
+    }),
+  ]);
+
+  wrap.append(left, right);
+  root.appendChild(wrap);
+}
+
+/* format-time.js */
+/** Format timestamps as Beijing time (UTC+8). */
+
+const BEIJING = "Asia/Shanghai";
+
+function formatBeijingTime(value, { withSeconds = false } = {}) {
+  if (value == null || value === "") return "";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  const parts = new Intl.DateTimeFormat("zh-CN", {
+    timeZone: BEIJING,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: withSeconds ? "2-digit" : undefined,
+    hour12: false,
+  }).formatToParts(date);
+  const pick = (type) => (parts.find((part) => part.type === type) || {}).value || "";
+  const clock = withSeconds
+    ? `${pick("hour")}:${pick("minute")}:${pick("second")}`
+    : `${pick("hour")}:${pick("minute")}`;
+  return `${pick("year")}-${pick("month")}-${pick("day")} ${clock}`;
+}
+
+/* status-badge.js */
+
+const LABELS = {
+  zh: {
+    ok: "成功",
+    success: "成功",
+    succeeded: "成功",
+    done: "成功",
+    failed: "失败",
+    fail: "失败",
+    error: "失败",
+    running: "进行中",
+    pending: "进行中",
+    queued: "进行中",
+    cancelled: "已取消",
+    canceled: "已取消",
+    deferred: "延后",
+    delayed: "延后",
+    skipped: "延后",
+    partial: "部分成功",
+    interrupted: "已中断",
+  },
+  en: {
+    ok: "Success",
+    success: "Success",
+    succeeded: "Success",
+    done: "Success",
+    failed: "Failed",
+    fail: "Failed",
+    error: "Failed",
+    running: "Running",
+    pending: "Running",
+    queued: "Running",
+    cancelled: "Cancelled",
+    canceled: "Cancelled",
+    deferred: "Deferred",
+    delayed: "Deferred",
+    skipped: "Deferred",
+    partial: "Partial",
+    interrupted: "Interrupted",
+  },
+};
+
+const TONE = {
+  ok: "ok",
+  success: "ok",
+  succeeded: "ok",
+  done: "ok",
+  failed: "bad",
+  fail: "bad",
+  error: "bad",
+  running: "run",
+  pending: "run",
+  queued: "run",
+  cancelled: "muted",
+  canceled: "muted",
+  deferred: "warn",
+  delayed: "warn",
+  skipped: "warn",
+  partial: "warn",
+  interrupted: "muted",
+};
+
+function statusPack(locale) {
+  return locale === "en" ? LABELS.en : LABELS.zh;
+}
+
+function statusLabel(status, locale = "zh") {
+  const key = String(status || "").trim();
+  if (!key) return "";
+  const labels = statusPack(locale);
+  return labels[key] || labels[key.toLowerCase()] || key;
+}
+
+function statusBadge(status, { label, locale = "zh" } = {}) {
+  const key = String(status || "").trim().toLowerCase();
+  const text = label || statusLabel(status, locale);
+  const tone = TONE[key] || "muted";
+  return el("span", {
+    className: "oh-ak-badge is-" + tone,
+    text,
+    dataset: { status: String(status || "") },
+  });
+}
+
+/* format-error.js */
+const STATUS_TEXT = {
+  zh: {
+    400: "提交内容不完整或格式不对。",
+    401: "没有权限，请重新确认本机凭证。",
+    403: "当前操作被拒绝。",
+    404: "没有找到对应记录。",
+    409: "当前状态不允许这次修改。",
+    500: "服务暂时失败，请稍后重试。",
+    network: "连不上本机服务。",
+    generic: "操作失败，请稍后重试。",
+  },
+  en: {
+    400: "The submitted content is incomplete or invalid.",
+    401: "Not authorized. Check the local credential.",
+    403: "This action was refused.",
+    404: "The record was not found.",
+    409: "The current state does not allow this change.",
+    500: "The service failed. Try again later.",
+    network: "Cannot reach the local service.",
+    generic: "The action failed. Try again later.",
+  },
+};
+
+function errorPack(locale) {
+  return locale === "en" ? STATUS_TEXT.en : STATUS_TEXT.zh;
+}
+
+function looksInternal(text) {
+  return /urlopen error|Traceback|sqlite3\.|channel_id|File \"|WinError|ECONNREFUSED/i.test(text);
+}
+
+function formatUserError(error, { locale = "zh" } = {}) {
+  const copy = errorPack(locale);
+  const status = Number(error && error.status);
+  const raw = String((error && (error.message || error.detail)) || error || "").trim();
+  if (status && copy[status]) return copy[status];
+  if (/Failed to fetch|NetworkError|Load failed|not listening/i.test(raw)) return copy.network;
+  if (!raw || looksInternal(raw)) return copy.generic;
+  return raw;
+}
+
+/* table.js */
+
+const TABLE_COPY = {
+  zh: { selectAll: "全选", selectRow: (n) => "选择第 " + n + " 行", selected: (n) => "已选 " + n + " 项" },
+  en: { selectAll: "Select all", selectRow: (n) => "Select row " + n, selected: (n) => n + " selected" },
+};
+
+function tablePack(locale) {
+  return locale === "en" ? TABLE_COPY.en : TABLE_COPY.zh;
+}
+
+function bindTableSelection(table, { onChange, locale = "zh" } = {}) {
+  if (!table) return { selected: () => [], sync: () => {} };
+  const copy = tablePack(locale);
+  const head = table.querySelector("thead input[type=checkbox]");
+  const rows = () => [...table.querySelectorAll("tbody input[type=checkbox]")];
+  const selected = () => rows().filter((node) => node.checked).map((node) => node.value || node.dataset.id || "");
+  const sync = () => {
+    const boxes = rows();
+    const count = boxes.filter((node) => node.checked).length;
+    if (head) {
+      head.checked = boxes.length > 0 && count === boxes.length;
+      head.indeterminate = count > 0 && count < boxes.length;
+      if (!head.getAttribute("aria-label")) head.setAttribute("aria-label", copy.selectAll);
+    }
+    boxes.forEach((node, index) => {
+      if (!node.getAttribute("aria-label")) node.setAttribute("aria-label", copy.selectRow(index + 1));
+    });
+    if (typeof onChange === "function") onChange(selected());
+  };
+  if (head) {
+    head.addEventListener("change", () => {
+      rows().forEach((node) => {
+        node.checked = head.checked;
+      });
+      sync();
+    });
+  }
+  table.addEventListener("change", (event) => {
+    if (event.target && event.target.matches("tbody input[type=checkbox]")) sync();
+  });
+  sync();
+  return { selected, sync };
+}
+
+function syncBatchBar(bar, buttons, count, locale = "zh") {
+  const copy = tablePack(locale);
+  const n = Number(count) || 0;
+  if (bar) {
+    bar.hidden = n <= 0;
+    bar.textContent = n > 0 ? copy.selected(n) : "";
+  }
+  [].concat(buttons || []).forEach((button) => {
+    if (button) button.disabled = n <= 0;
+  });
+}
+
+function renderRowActions({ editLabel = "编辑", moreLabel = "更多", deleteLabel = "删除", onEdit, onDelete, items = [] } = {}) {
+  const wrap = el("div", { className: "oh-ak-row-actions" });
+  if (typeof onEdit === "function") {
+    wrap.appendChild(el("button", { type: "button", className: "oh-btn oh-ak-btn", text: editLabel, onClick: onEdit }));
+  }
+  const menu = el("div", { className: "oh-ak-menu" });
+  const panel = el("div", { className: "oh-ak-menu-panel", hidden: true });
+  items.forEach((item) => {
+    panel.appendChild(el("button", {
+      type: "button",
+      className: "oh-btn oh-ak-btn",
+      text: item.label,
+      onClick: item.onClick,
+    }));
+  });
+  if (typeof onDelete === "function") {
+    panel.appendChild(el("button", {
+      type: "button",
+      className: "oh-btn oh-ak-btn danger",
+      text: deleteLabel,
+      onClick: onDelete,
+    }));
+  }
+  const more = el("button", {
+    type: "button",
+    className: "oh-btn oh-ak-btn",
+    text: moreLabel,
+    "aria-haspopup": "menu",
+    onClick: (event) => {
+      event.stopPropagation();
+      panel.hidden = !panel.hidden;
+    },
+  });
+  menu.append(more, panel);
+  wrap.appendChild(menu);
+  return wrap;
+}
+
+/* toast.js */
+function showToast(message, { bad = false, ms = 1800 } = {}) {
+  let toast = document.getElementById("oh-admin-toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "oh-admin-toast";
+    toast.className = "oh-admin-toast";
+    document.body.appendChild(toast);
+  }
+  toast.hidden = !message;
+  toast.classList.toggle("is-bad", Boolean(bad));
+  toast.textContent = message || "";
+  clearTimeout(toast._timer);
+  if (message) {
+    toast._timer = setTimeout(() => {
+      toast.hidden = true;
+    }, ms);
+  }
+}
+
+/* confirm-dialog.js */
+
+function confirmDialog({
+  title = "",
+  message = "",
+  confirmLabel = "确定",
+  cancelLabel = "取消",
+  danger = false,
+} = {}) {
+  return new Promise((resolve) => {
+    const overlay = el("div", { className: "oh-confirm-overlay" });
+    const panel = el("div", {
+      className: "oh-confirm-panel",
+      role: "alertdialog",
+      "aria-modal": "true",
+      "aria-label": title || message || "确认",
+    });
+    if (danger) panel.classList.add("is-danger");
+    const finish = (ok) => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      resolve(ok);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        finish(false);
+      }
+    };
+    panel.append(
+      ...[
+        title ? el("strong", { text: title }) : null,
+        el("p", { text: message }),
+        el("div", { className: "actions" }, [
+          el("button", { type: "button", className: "oh-btn", text: cancelLabel, onClick: () => finish(false) }),
+          el("button", {
+            type: "button",
+            className: danger ? "oh-btn danger" : "oh-btn primary",
+            text: confirmLabel,
+            onClick: () => finish(true),
+          }),
+        ]),
+      ].filter(Boolean)
+    );
+    overlay.appendChild(panel);
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) finish(false);
+    });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    const first = panel.querySelector("button");
+    if (first) first.focus();
+  });
+}
+
+/* side-drawer.js */
+
+let active = null;
+
+function focusables(panel) {
+  return [...panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(
+    (node) => !node.disabled && node.offsetParent !== null
+  );
+}
+
+function teardown() {
+  if (!active) return;
+  const { overlay, onKey, prevFocus } = active;
+  document.removeEventListener("keydown", onKey);
+  overlay.remove();
+  active = null;
+  if (prevFocus && prevFocus.focus) {
+    try {
+      prevFocus.focus();
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+async function closeSideDrawer({ force = false } = {}) {
+  if (!active) return true;
+  if (!force && typeof active.isDirty === "function" && active.isDirty()) {
+    const ok = await confirmDialog({
+      title: active.leaveTitle || "未保存的修改",
+      message: active.leaveMessage || "有未保存的修改，确定离开？",
+      confirmLabel: "离开",
+      cancelLabel: "继续编辑",
+      danger: true,
+    });
+    if (!ok) return false;
+  }
+  const onClose = active.onClose;
+  teardown();
+  if (onClose) onClose();
+  return true;
+}
+
+function openSideDrawer({
+  title = "",
+  body = [],
+  footer = null,
+  onClose,
+  closeLabel = "关闭",
+  isDirty,
+  leaveTitle,
+  leaveMessage,
+} = {}) {
+  if (active) teardown();
+  const prevFocus = document.activeElement;
+  const overlay = el("div", { className: "oh-ak-drawer-overlay" });
+  const panel = el("aside", {
+    className: "oh-ak-drawer",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": title || "侧栏",
+  });
+  const requestClose = () => {
+    closeSideDrawer();
+  };
+  const closeBtn = el("button", {
+    type: "button",
+    className: "oh-ak-btn oh-btn",
+    text: closeLabel,
+    onClick: requestClose,
+  });
+  const bodyWrap = el("div", { className: "oh-ak-drawer-body" }, [].concat(body).filter(Boolean));
+  const footNodes = [].concat(footer || []).filter(Boolean);
+  panel.append(
+    el("div", { className: "oh-ak-drawer-head" }, [el("strong", { text: title }), closeBtn]),
+    bodyWrap
+  );
+  if (footNodes.length) {
+    panel.append(el("div", { className: "oh-ak-drawer-foot" }, footNodes));
+  }
+  overlay.appendChild(panel);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) requestClose();
+  });
+  const onKey = (e) => {
+    if (e.key === "Escape") {
+      requestClose();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const nodes = focusables(panel);
+    if (!nodes.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(overlay);
+  active = { overlay, onKey, prevFocus, onClose, isDirty, leaveTitle, leaveMessage };
+  const firstField = bodyWrap.querySelector("input, select, textarea, button");
+  (firstField || closeBtn).focus();
+  return { close: closeSideDrawer, panel };
+}
+
+function bindDrawerValidation(panel, rules = []) {
+  const note = panel.querySelector("[data-drawer-error]") || el("p", { className: "muted", dataset: { drawerError: "1" } });
+  if (!note.parentNode) panel.querySelector(".oh-ak-drawer-body")?.appendChild(note);
+  const check = () => {
+    for (const rule of rules) {
+      const field = typeof rule.field === "string" ? panel.querySelector(rule.field) : rule.field;
+      const value = field ? String(field.value || "").trim() : "";
+      if (rule.required && !value) {
+        note.textContent = rule.message || "请填写必填项";
+        return false;
+      }
+      if (rule.pattern && value && !rule.pattern.test(value)) {
+        note.textContent = rule.message || "格式不正确";
+        return false;
+      }
+    }
+    note.textContent = "";
+    return true;
+  };
+  rules.forEach((rule) => {
+    const field = typeof rule.field === "string" ? panel.querySelector(rule.field) : rule.field;
+    if (field) field.addEventListener("input", check);
+  });
+  return check;
+}
+
+  global.OHAdminKit = {
+    el: el,
+    text: text,
+    clear: clear,
+    attr: attr,
+    apiFetch: apiFetch,
+    abortAll: abortAll,
+    fetchJsonTimeout: fetchJsonTimeout,
+    readQuery: readQuery,
+    pick: pick,
+    writeQuery: writeQuery,
+    bindScrollRoot: bindScrollRoot,
+    createPageFrame: createPageFrame,
+    renderStateBanner: renderStateBanner,
+    renderPagination: renderPagination,
+    openSideDrawer: openSideDrawer,
+    closeSideDrawer: closeSideDrawer,
+    showToast: showToast,
+    confirmDialog: confirmDialog,
+    formatBeijingTime: formatBeijingTime,
+    statusLabel: statusLabel,
+    statusBadge: statusBadge,
+    formatUserError: formatUserError,
+    bindTableSelection: bindTableSelection,
+    syncBatchBar: syncBatchBar,
+    renderRowActions: renderRowActions,
+    bindDrawerValidation: bindDrawerValidation
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  var Shared = window.OHShared;
+  var PRODUCTS = [{"id": "news", "name": "Intelligence Central", "icon": "news", "enabled": true, "entry": "var/board.html", "dir": "global-news-central", "subtitle": "按项目看全球新闻", "admin_entry": "templates/admin.html", "order": 1, "version": "2026-12-14T04:17:10Z", "names": {"zh": "新闻中心", "en": "Intelligence Central"}}, {"id": "shop-intel", "name": "Ecommerce Center", "icon": "shop-intel", "enabled": true, "entry": "index.html", "dir": "shop-intel", "subtitle": "站点价格与采集", "admin_entry": "web/admin/index.html", "order": 2, "version": "2026-12-17", "names": {"zh": "电商中心", "en": "Ecommerce Center"}}];
+  var PRODUCTS_BASE = "../products";
+  var PREF = "platform-preference";
+  var NAV_PRODUCT = "oh:navigate-product";
+  var ADMIN_ROUTE = "oh:admin-route";
+  var COPY = {
+    zh: {
+      brand: "管理后台",
+      title: "管理后台",
+      lead: "这里查看平台范围和只读外观资产。产品任务仍在各产品后台处理。",
+      platform: "平台全局",
+      ops: "产品运营",
+      overview: "平台概览",
+      assets: "设计资产",
+      reserved: "系统能力",
+      adminNav: "后台分区",
+      assetsTitle: "设计资产目录",
+      assetsLead: "只读真源是设计令牌和共用界面包。这里不改产品页。",
+      palette: "色板",
+      type: "字阶",
+      icons: "图标",
+      comps: "共享组件",
+      reservedTitle: "系统能力",
+      reservedLead: "AI Gateway 与平台通知由本机控制面提供。密钥只写不回显。",
+      capOffline: "本机控制面未启动或未配置。系统能力暂不可写，平台概览、设计资产和产品运营仍可使用。",
+      capRecheck: "重新检测",
+      capDiscover: "拉取可用模型",
+      capAddModel: "添加模型",
+      capDefaultModel: "默认模型",
+      capManualModel: "手动添加模型",
+      capModels: "可用模型",
+      capAuth: "控制面令牌不匹配。请核对 runtime 中的令牌后再试。",
+      capCopy: "复制启动命令",
+      capCopied: "已复制启动命令",
+      capOnline: "控制面已接通。",
+      capProbe: "探测",
+      capDelete: "删除",
+      capTest: "测试发送",
+      capAi: "AI Provider",
+      capNotify: "通知渠道",
+      capAudit: "发送审计",
+      capName: "名称",
+      capSecret: "密钥",
+      capKind: "类型",
+      capUrl: "URL",
+      capFeishu: "飞书",
+      capWecom: "企微",
+      capAuditOk: "成功",
+      capAuditFail: "失败",
+      capUnknownChannel: "通知渠道",
+      capSaveAi: "保存 Provider",
+      capSaveNotify: "保存渠道",
+      capConfirmDelete: "确认删除这项配置？",
+      openBoard: "打开看板",
+      openOps: "进入运营后台",
+      openTab: "新标签打开",
+      backBoard: "返回产品看板",
+      unconfigured: "本机未配置该产品后台端口。",
+      offline: "产品后台未能加载。请确认本机服务已启动后再打开。",
+      copied: "已复制图标名",
+      version: "版本",
+      port: "端口",
+      adminPort: "后台端口",
+      none: "未配置",
+      staticEntry: "静态入口"
+    },
+    en: {
+      brand: "Admin",
+      title: "Admin",
+      lead: "Review the platform scope and read-only appearance assets here. Product work stays in each product console.",
+      platform: "Platform",
+      ops: "Product ops",
+      overview: "Overview",
+      assets: "Assets",
+      reserved: "Capabilities",
+      adminNav: "Admin sections",
+      assetsTitle: "Read-only asset catalog",
+      assetsLead: "Design tokens and shared UI are the read-only source. This page does not edit product screens.",
+      palette: "Palette",
+      type: "Type scale",
+      icons: "Icons",
+      comps: "Shared components",
+      reservedTitle: "System capabilities",
+      reservedLead: "AI Gateway and platform notify come from the local control plane. Secrets are write-only.",
+      capOffline: "The local control plane is not running or not configured. Capabilities cannot be edited. Overview, assets and product consoles still work.",
+      capRecheck: "Recheck",
+      capDiscover: "Fetch models",
+      capAddModel: "Add model",
+      capDefaultModel: "Default model",
+      capManualModel: "Add a model",
+      capModels: "Available models",
+      capAuth: "The control plane token does not match. Check the runtime token and try again.",
+      capCopy: "Copy start command",
+      capCopied: "Start command copied",
+      capOnline: "Control plane is connected.",
+      capProbe: "Probe",
+      capDelete: "Delete",
+      capTest: "Test send",
+      capAi: "AI Provider",
+      capNotify: "Notify channels",
+      capAudit: "Send audit",
+      capName: "Name",
+      capSecret: "Secret",
+      capKind: "Type",
+      capUrl: "URL",
+      capFeishu: "Feishu",
+      capWecom: "WeCom",
+      capAuditOk: "Succeeded",
+      capAuditFail: "Failed",
+      capUnknownChannel: "Notify channel",
+      capSaveAi: "Save provider",
+      capSaveNotify: "Save channel",
+      capConfirmDelete: "Delete this configuration?",
+      openBoard: "Open board",
+      openOps: "Open console",
+      openTab: "Open in new tab",
+      backBoard: "Back to board",
+      unconfigured: "No local admin port is configured for this product.",
+      offline: "The product console did not load. Start the local service, then open it again.",
+      copied: "Icon name copied",
+      version: "Version",
+      port: "Port",
+      adminPort: "Admin port",
+      none: "Not configured",
+      staticEntry: "Static entry"
+    }
+  };
+  var view = "overview";
+  var opsId = "";
+  var api = null;
+  var notifyChannels = [];
+  function locale() {
+    try {
+      var stored = localStorage.getItem("platform-locale") || localStorage.getItem("news-board-ui-lang");
+      return stored === "en" ? "en" : "zh";
+    } catch (error) {
+      return "zh";
+    }
+  }
+  function text() { return COPY[locale()] || COPY.zh; }
+  function runtimeMap() {
+    return window.__OH_RUNTIME__ && typeof window.__OH_RUNTIME__ === "object" ? window.__OH_RUNTIME__ : {};
+  }
+  function productById(id) {
+    for (var i = 0; i < PRODUCTS.length; i += 1) if (PRODUCTS[i].id === id) return PRODUCTS[i];
+    return null;
+  }
+  function productLabel(product) {
+    if (!product) return "";
+    var names = product.names && typeof product.names === "object" ? product.names : {};
+    return String(names[locale()] || product.name || "").trim();
+  }
+  function embedded() {
+    try { return window.parent && window.parent !== window; } catch (error) { return true; }
+  }
+  function localHref(port, path) {
+    return "http:" + "//127.0.0.1:" + port + path;
+  }
+  function adminHref(product) {
+    var rec = runtimeMap()[product.id] || {};
+    if (rec.admin_port) return localHref(rec.admin_port, "/?embed=admin");
+    if (rec.port && product.admin_entry) {
+      var entry = String(product.admin_entry);
+      var dir = entry.indexOf("/") === -1 ? "" : entry.slice(0, entry.lastIndexOf("/") + 1);
+      return localHref(rec.port, "/" + dir + "?embed=admin");
+    }
+    return "";
+  }
+  function boardHref(product) {
+    return PRODUCTS_BASE + "/" + product.dir + "/" + product.entry;
+  }
+  function postParent(payload) {
+    if (!embedded()) return;
+    try { window.parent.postMessage(payload, "*"); } catch (error) {}
+  }
+  function currentPref(key) {
+    try { return localStorage.getItem(key); } catch (error) { return null; }
+  }
+  function forwardPrefs() {
+    var frame = document.getElementById("ops-frame");
+    if (!frame || !frame.contentWindow || view !== "ops") return;
+    var theme = currentPref("platform-theme");
+    var loc = currentPref("platform-locale");
+    try {
+      if (theme) frame.contentWindow.postMessage({ source: PREF, key: "platform-theme", value: theme }, "*");
+      if (loc) frame.contentWindow.postMessage({ source: PREF, key: "platform-locale", value: loc }, "*");
+    } catch (error) {}
+  }
+  function openBoard(product) {
+    if (embedded()) {
+      postParent({ source: NAV_PRODUCT, productId: product.id });
+      return;
+    }
+    location.href = boardHref(product);
+  }
+  function setView(next, productId) {
+    view = next;
+    opsId = productId || "";
+    document.getElementById("panel-overview").hidden = view !== "overview";
+    document.getElementById("panel-assets").hidden = view !== "assets";
+    document.getElementById("panel-reserved").hidden = view !== "reserved";
+    document.getElementById("panel-ops").hidden = view !== "ops";
+    drawNav();
+    if (view === "ops") mountOps(opsId);
+    postParent({ source: ADMIN_ROUTE, productId: view === "ops" ? opsId : "" });
+  }
+  function drawNav() {
+    var pack = text();
+    var nav = document.getElementById("admin-subnav");
+    nav.replaceChildren();
+    function group(label, items) {
+      var wrap = document.createElement("div");
+      wrap.className = "group";
+      var cap = document.createElement("span");
+      cap.className = "group-label";
+      cap.textContent = label;
+      wrap.appendChild(cap);
+      items.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = item.label;
+        btn.setAttribute("aria-pressed", String(item.active));
+        btn.onclick = item.onClick;
+        wrap.appendChild(btn);
+      });
+      nav.appendChild(wrap);
+    }
+    group(pack.platform, [
+      { label: pack.overview, active: view === "overview", onClick: function () { setView("overview"); } },
+      { label: pack.assets, active: view === "assets", onClick: function () { setView("assets"); } },
+      { label: pack.reserved, active: view === "reserved", onClick: function () { setView("reserved"); } }
+    ]);
+    group(pack.ops, PRODUCTS.map(function (product) {
+      return {
+        label: productLabel(product),
+        active: view === "ops" && opsId === product.id,
+        onClick: function () { setView("ops", product.id); }
+      };
+    }));
+    if (view === "ops") {
+      var product = productById(opsId);
+      var actions = document.createElement("div");
+      actions.className = "ops-actions";
+      var title = document.createElement("strong");
+      title.id = "ops-title";
+      title.textContent = product ? productLabel(product) : "";
+      var openTab = document.createElement("button");
+      openTab.type = "button";
+      openTab.className = "oh-btn";
+      openTab.id = "ops-open-tab";
+      openTab.textContent = pack.openTab;
+      var back = document.createElement("button");
+      back.type = "button";
+      back.className = "oh-btn";
+      back.id = "ops-back-board";
+      back.textContent = pack.backBoard;
+      actions.append(title, openTab, back);
+      nav.appendChild(actions);
+    }
+  }
+  function drawOverview() {
+    var pack = text();
+    var box = document.getElementById("overview-products");
+    box.replaceChildren();
+    PRODUCTS.forEach(function (product) {
+      var rec = runtimeMap()[product.id] || {};
+      var card = document.createElement("article");
+      card.className = "product-card";
+      var title = document.createElement("h3");
+      title.textContent = productLabel(product);
+      var sub = document.createElement("p");
+      sub.className = "muted";
+      var subtitle = locale() === "en" ? "" : String(product.subtitle || "").trim();
+      sub.textContent = subtitle ? (subtitle + " · " + pack.version + " " + product.version) : (pack.version + " " + product.version);
+      var ports = document.createElement("p");
+      ports.className = "muted";
+      var portLabel = rec.port || ((!rec.port && rec.admin_port) ? pack.staticEntry : pack.none);
+      ports.textContent = pack.port + " " + portLabel + " · " + pack.adminPort + " " + (rec.admin_port || rec.port || pack.none);
+      var actions = document.createElement("div");
+      actions.className = "actions";
+      var boardBtn = document.createElement("button");
+      boardBtn.type = "button";
+      boardBtn.className = "oh-btn";
+      boardBtn.textContent = pack.openBoard;
+      boardBtn.onclick = function () { openBoard(product); };
+      var opsBtn = document.createElement("button");
+      opsBtn.type = "button";
+      opsBtn.className = "oh-btn primary";
+      opsBtn.textContent = pack.openOps;
+      opsBtn.onclick = function () { setView("ops", product.id); };
+      actions.append(boardBtn, opsBtn);
+      card.append(title, sub, ports, actions);
+      box.appendChild(card);
+    });
+  }
+  function paintPalette(host, theme) {
+    var names = ["--oh-bg", "--oh-card", "--oh-ink", "--oh-muted", "--oh-line", "--oh-accent"];
+    var wrap = document.createElement("div");
+    wrap.className = "palette " + theme;
+    wrap.setAttribute("data-theme", theme);
+    host.appendChild(wrap);
+    names.forEach(function (name) {
+      var item = document.createElement("span");
+      item.className = "swatch";
+      var chip = document.createElement("i");
+      var value = getComputedStyle(wrap).getPropertyValue(name).trim();
+      chip.style.background = value || ("var(" + name + ")");
+      var label = document.createElement("span");
+      label.textContent = name + " " + (value || "");
+      item.append(chip, label);
+      wrap.appendChild(item);
+    });
+  }
+  function paintAssets() {
+    var host = document.getElementById("assets-palettes");
+    host.replaceChildren();
+    paintPalette(host, "light");
+    paintPalette(host, "dark");
+    var type = document.getElementById("assets-type");
+    type.replaceChildren();
+    [["brand", "14px / 650"], ["sub", "12px"], ["body", "13px"], ["kpi", "22px"]].forEach(function (row) {
+      var item = document.createElement("div");
+      item.className = "swatch";
+      item.textContent = row[0] + " " + row[1];
+      type.appendChild(item);
+    });
+    var icons = document.getElementById("admin-icons");
+    icons.replaceChildren();
+    Object.keys(Shared.ICONS || {}).forEach(function (name) {
+      var cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "icon-preview";
+      var glyph = document.createElement("span");
+      glyph.className = "glyph";
+      glyph.innerHTML = Shared.iconHtml(name);
+      var caption = document.createElement("small");
+      caption.textContent = name;
+      cell.append(glyph, caption);
+      cell.onclick = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(name);
+        caption.textContent = text().copied;
+        setTimeout(function () { caption.textContent = name; }, 1200);
+      };
+      icons.appendChild(cell);
+    });
+    Shared.mountOhTopbar(document.getElementById("preview-topbar"), {
+      brandText: "Sample",
+      subtitle: "Preview",
+      projects: [{ id: "a", name: "Alpha" }],
+      showViewSeg: false,
+      idPrefix: "preview-"
+    });
+    Shared.mountOhTopbar(document.getElementById("preview-export"), {
+      brandText: "Sample",
+      exportBrand: "Sample Public",
+      mode: "export",
+      projects: null,
+      showViewSeg: false,
+      idPrefix: "export-"
+    });
+    var preview = document.getElementById("assets-preview");
+    preview.replaceChildren();
+    var iconBtn = document.createElement("button");
+    iconBtn.type = "button";
+    iconBtn.className = "oh-icon-btn";
+    iconBtn.innerHTML = Shared.iconHtml("refresh");
+    var seg = document.createElement("div");
+    seg.className = "oh-segmented";
+    ["A", "B"].forEach(function (label, index) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.setAttribute("aria-pressed", String(index === 0));
+      seg.appendChild(b);
+    });
+    var pill = document.createElement("span");
+    pill.className = "oh-pill ok";
+    pill.textContent = "ok";
+    preview.append(iconBtn, seg, pill);
+  }
+  function kit() { return window.OHAdminKit || {}; }
+  function platformRuntime() {
+    var rec = runtimeMap().platform;
+    return rec && typeof rec === "object" ? rec : {};
+  }
+  function platformBase() {
+    var rec = platformRuntime();
+    if (!rec.admin_port) return "";
+    return "http:" + "//127.0.0.1:" + rec.admin_port;
+  }
+  function capToast(message, bad) {
+    if (kit().showToast) kit().showToast(message, { bad: !!bad });
+  }
+  function capFetch(path, opts, key) {
+    var rec = platformRuntime();
+    var next = opts || {};
+    return kit().apiFetch(key || "cap", platformBase() + path, {
+      token: rec.token,
+      method: next.method || "GET",
+      body: next.body
+    });
+  }
+  function showCapOffline(message) {
+    var pack = text();
+    document.getElementById("cap-online").hidden = true;
+    document.getElementById("cap-offline").hidden = false;
+    document.getElementById("cap-offline-text").textContent = message || pack.capOffline;
+    document.getElementById("cap-copy-cmd").textContent = pack.capCopy;
+    document.getElementById("cap-recheck").textContent = pack.capRecheck;
+    document.getElementById("cap-banner").replaceChildren();
+  }
+  var draftModels = [];
+  function paintModelPicks() {
+    var pack = text();
+    var host = document.getElementById("cap-ai-models");
+    var select = document.getElementById("cap-ai-default");
+    var current = select.value;
+    host.replaceChildren();
+    select.replaceChildren();
+    draftModels.forEach(function (name) {
+      var label = document.createElement("label");
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = true;
+      box.onchange = function () {
+        if (!box.checked) {
+          draftModels = draftModels.filter(function (item) { return item !== name; });
+          paintModelPicks();
+        }
+      };
+      label.append(box, document.createTextNode(name));
+      host.appendChild(label);
+      var option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    });
+    if (draftModels.indexOf(current) !== -1) select.value = current;
+    else if (draftModels.length) select.value = draftModels[0];
+    select.setAttribute("aria-label", pack.capDefaultModel);
+  }
+  function addDraftModel(name) {
+    var textName = String(name || "").trim();
+    if (!textName || draftModels.indexOf(textName) !== -1) return;
+    draftModels.push(textName);
+    paintModelPicks();
+  }
+  function showCapAuthError(message) {
+    document.getElementById("cap-offline").hidden = true;
+    document.getElementById("cap-online").hidden = false;
+    if (kit().renderStateBanner) {
+      kit().renderStateBanner(document.getElementById("cap-banner"), { status: "error", message: message });
+    }
+    capToast(message, true);
+  }
+  function renderProviders(items) {
+    var pack = text();
+    var host = document.getElementById("cap-ai-list");
+    host.replaceChildren();
+    (items || []).forEach(function (item) {
+      var row = document.createElement("p");
+      var models = (item.models && item.models.length) ? item.models.join(", ") : (item.model || pack.none);
+      row.textContent = item.name + " · " + models + " · " + (item.default_model || item.model || pack.none) + " · " + (item.has_key ? item.key_tail : pack.none);
+      var discover = document.createElement("button");
+      discover.type = "button";
+      discover.className = "oh-btn";
+      discover.textContent = pack.capDiscover;
+      discover.onclick = function () {
+        capFetch("/api/v1/ai/providers/" + item.id + "/discover-models", { method: "POST", body: "{}" }, "cap:ai").then(function (result) {
+          if (!result.ok) {
+            capToast(result.detail || "FAIL", true);
+            return;
+          }
+          draftModels = (result.models || []).slice();
+          document.getElementById("cap-ai-name").value = item.name || "";
+          document.getElementById("cap-ai-url").value = item.base_url || "";
+          paintModelPicks();
+          if (item.default_model) document.getElementById("cap-ai-default").value = item.default_model;
+          capToast(pack.capModels + " " + draftModels.length, false);
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      var probe = document.createElement("button");
+      probe.type = "button";
+      probe.className = "oh-btn";
+      probe.textContent = pack.capProbe;
+      probe.onclick = function () {
+        capFetch("/api/v1/ai/providers/" + item.id + "/probe", { method: "POST", body: "{}" }, "cap:ai").then(function (result) {
+          capToast((result.ok ? "OK " : "FAIL ") + (result.status || ""), !result.ok);
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "oh-btn";
+      del.textContent = pack.capDelete;
+      del.onclick = function () {
+        var go = kit().confirmDialog
+          ? kit().confirmDialog({ message: pack.capConfirmDelete })
+          : Promise.resolve(true);
+        go.then(function (ok) {
+          if (!ok) return;
+          return capFetch("/api/v1/ai/providers/" + item.id, { method: "DELETE" }, "cap:ai").then(loadCapabilities);
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      row.append(discover, probe, del);
+      host.appendChild(row);
+    });
+  }
+  function renderChannels(items) {
+    var pack = text();
+    var host = document.getElementById("cap-notify-list");
+    host.replaceChildren();
+    notifyChannels = items || [];
+    (items || []).forEach(function (item) {
+      var row = document.createElement("p");
+      row.textContent = item.name + " · " + item.kind + " · " + (item.url_masked || "");
+      var testBtn = document.createElement("button");
+      testBtn.type = "button";
+      testBtn.className = "oh-btn";
+      testBtn.textContent = pack.capTest;
+      testBtn.onclick = function () {
+        capFetch("/api/v1/notify/channels/" + item.id + "/test", { method: "POST", body: "{}" }, "cap:notify").then(function (result) {
+          capToast(result.ok ? pack.capOnline : (result.detail || "FAIL"), !result.ok);
+          loadCapabilities();
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "oh-btn";
+      del.textContent = pack.capDelete;
+      del.onclick = function () {
+        var go = kit().confirmDialog
+          ? kit().confirmDialog({ message: pack.capConfirmDelete })
+          : Promise.resolve(true);
+        go.then(function (ok) {
+          if (!ok) return;
+          return capFetch("/api/v1/notify/channels/" + item.id, { method: "DELETE" }, "cap:notify").then(loadCapabilities);
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      row.append(testBtn, del);
+      host.appendChild(row);
+    });
+  }
+  function renderAudit(items) {
+    var host = document.getElementById("cap-audit-list");
+    host.replaceChildren();
+    var pack = text();
+    (items || []).slice(-8).forEach(function (item) {
+      var row = document.createElement("p");
+      row.className = "muted";
+      var channel = (notifyChannels || []).find(function (entry) { return entry.id === item.channel_id; });
+      var name = (channel && channel.name) || pack.capUnknownChannel;
+      row.textContent = (item.at || "") + " · " + name + " · " + (item.ok ? pack.capAuditOk : pack.capAuditFail);
+      host.appendChild(row);
+    });
+  }
+  function loadCapabilities() {
+    var pack = text();
+    document.getElementById("cap-ai-title").textContent = pack.capAi;
+    document.getElementById("cap-notify-title").textContent = pack.capNotify;
+    document.getElementById("cap-audit-title").textContent = pack.capAudit;
+    document.getElementById("cap-ai-save").textContent = pack.capSaveAi;
+    document.getElementById("cap-ai-discover").textContent = pack.capDiscover;
+    document.getElementById("cap-ai-add-model").textContent = pack.capAddModel;
+    document.getElementById("cap-notify-save").textContent = pack.capSaveNotify;
+    document.getElementById("cap-copy-cmd").textContent = pack.capCopy;
+    document.getElementById("cap-recheck").textContent = pack.capRecheck;
+    document.getElementById("cap-ai-name-label").childNodes[0].textContent = pack.capName + " ";
+    document.getElementById("cap-ai-url-label").childNodes[0].textContent = "Base URL ";
+    document.getElementById("cap-ai-key-label").childNodes[0].textContent = pack.capSecret + " ";
+    document.getElementById("cap-ai-model-add-label").childNodes[0].textContent = pack.capManualModel + " ";
+    document.getElementById("cap-ai-default-label").childNodes[0].textContent = pack.capDefaultModel + " ";
+    document.getElementById("cap-notify-name-label").childNodes[0].textContent = pack.capName + " ";
+    document.getElementById("cap-notify-kind-label").childNodes[0].textContent = pack.capKind + " ";
+    document.getElementById("cap-notify-url-label").childNodes[0].textContent = pack.capUrl + " ";
+    document.getElementById("cap-notify-secret-label").childNodes[0].textContent = pack.capSecret + " ";
+    document.getElementById("cap-notify-feishu").textContent = pack.capFeishu;
+    document.getElementById("cap-notify-wecom").textContent = pack.capWecom;
+    document.getElementById("cap-ai-name").setAttribute("aria-label", pack.capName);
+    document.getElementById("cap-ai-url").setAttribute("aria-label", "Base URL");
+    document.getElementById("cap-ai-key").setAttribute("aria-label", pack.capSecret);
+    document.getElementById("cap-ai-model-add").setAttribute("aria-label", pack.capManualModel);
+    document.getElementById("cap-ai-default").setAttribute("aria-label", pack.capDefaultModel);
+    document.getElementById("cap-notify-name").setAttribute("aria-label", pack.capName);
+    document.getElementById("cap-notify-kind").setAttribute("aria-label", pack.capKind);
+    document.getElementById("cap-notify-url").setAttribute("aria-label", pack.capUrl);
+    document.getElementById("cap-notify-secret").setAttribute("aria-label", pack.capSecret);
+    document.getElementById("admin-subnav").setAttribute("aria-label", pack.adminNav);
+    if (!platformBase() || !platformRuntime().token) {
+      showCapOffline(pack.capOffline);
+      return;
+    }
+    capFetch("/api/v1/health", {}, "cap:health").then(function () {
+      return Promise.all([
+        capFetch("/api/v1/ai/providers", {}, "cap:ai"),
+        capFetch("/api/v1/notify/channels", {}, "cap:notify"),
+        capFetch("/api/v1/notify/audit", {}, "cap:audit")
+      ]);
+    }).then(function (rows) {
+      document.getElementById("cap-offline").hidden = true;
+      document.getElementById("cap-online").hidden = false;
+      if (kit().renderStateBanner) {
+        kit().renderStateBanner(document.getElementById("cap-banner"), { status: "ready" });
+      }
+      renderProviders(rows[0].items || []);
+      renderChannels(rows[1].items || []);
+      renderAudit(rows[2].items || []);
+    }).catch(function (err) {
+      if (err && err.status === 401) {
+        showCapAuthError(pack.capAuth);
+        return;
+      }
+      showCapOffline(pack.capOffline);
+    });
+  }
+  function drawReserved() {
+    loadCapabilities();
+  }
+  function mountOps(id) {
+    var pack = text();
+    var product = productById(id);
+    var frame = document.getElementById("ops-frame");
+    var offline = document.getElementById("ops-offline");
+    offline.hidden = true;
+    frame.hidden = false;
+    if (!product) return;
+    var href = adminHref(product);
+    var openTab = document.getElementById("ops-open-tab");
+    var backBoard = document.getElementById("ops-back-board");
+    if (openTab) openTab.onclick = function () {
+      if (href) window.open(href, "_blank", "noopener");
+    };
+    if (backBoard) backBoard.onclick = function () { openBoard(product); };
+    if (!href) {
+      frame.removeAttribute("src");
+      frame.hidden = true;
+      offline.hidden = false;
+      offline.textContent = pack.unconfigured;
+      return;
+    }
+    var timer = setTimeout(function () {
+      offline.hidden = false;
+      offline.textContent = pack.offline;
+    }, 8000);
+    frame.onload = function () {
+      clearTimeout(timer);
+      offline.hidden = true;
+      forwardPrefs();
+      [200, 600, 1200].forEach(function (delay) { setTimeout(forwardPrefs, delay); });
+    };
+    frame.src = href;
+  }
+  function applyCopy() {
+    var pack = text();
+    document.getElementById("admin-title").textContent = pack.title;
+    document.getElementById("admin-lead").textContent = pack.lead;
+    document.getElementById("assets-title").textContent = pack.assetsTitle;
+    document.getElementById("assets-lead").textContent = pack.assetsLead;
+    document.getElementById("assets-palette-title").textContent = pack.palette;
+    document.getElementById("assets-type-title").textContent = pack.type;
+    document.getElementById("assets-icon-title").textContent = pack.icons;
+    document.getElementById("assets-comp-title").textContent = pack.comps;
+    document.getElementById("reserved-title").textContent = pack.reservedTitle;
+    document.getElementById("reserved-lead").textContent = pack.reservedLead;
+    loadCapabilities();
+    document.getElementById("cap-copy-cmd").onclick = function () {
+      var cmd = document.getElementById("cap-offline-cmd").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd);
+      capToast(text().capCopied, false);
+    };
+    document.getElementById("cap-recheck").onclick = function () { loadCapabilities(); };
+    document.getElementById("cap-ai-discover").onclick = function () {
+      capFetch("/api/v1/ai/providers/discover-models", {
+        method: "POST",
+        body: JSON.stringify({
+          base_url: document.getElementById("cap-ai-url").value,
+          api_key: document.getElementById("cap-ai-key").value
+        })
+      }, "cap:ai").then(function (result) {
+        if (!result.ok) {
+          capToast(result.detail || "FAIL", true);
+          return;
+        }
+        (result.models || []).forEach(addDraftModel);
+        capToast(text().capModels + " " + draftModels.length, false);
+      }).catch(function (err) { capToast(String(err.message || err), true); });
+    };
+    document.getElementById("cap-ai-add-model").onclick = function () {
+      addDraftModel(document.getElementById("cap-ai-model-add").value);
+      document.getElementById("cap-ai-model-add").value = "";
+    };
+    document.getElementById("cap-ai-save").onclick = function () {
+      var selected = draftModels.slice();
+      var fallback = document.getElementById("cap-ai-default").value;
+      capFetch("/api/v1/ai/providers", {
+        method: "POST",
+        body: JSON.stringify({
+          name: document.getElementById("cap-ai-name").value,
+          base_url: document.getElementById("cap-ai-url").value,
+          models: selected,
+          default_model: fallback,
+          model: fallback,
+          api_key: document.getElementById("cap-ai-key").value
+        })
+      }, "cap:ai").then(function () {
+        document.getElementById("cap-ai-key").value = "";
+        draftModels = [];
+        paintModelPicks();
+        loadCapabilities();
+      }).catch(function (err) { capToast(String(err.message || err), true); });
+    };
+    document.getElementById("cap-notify-save").onclick = function () {
+      capFetch("/api/v1/notify/channels", {
+        method: "POST",
+        body: JSON.stringify({
+          name: document.getElementById("cap-notify-name").value,
+          kind: document.getElementById("cap-notify-kind").value,
+          url: document.getElementById("cap-notify-url").value,
+          secret: document.getElementById("cap-notify-secret").value
+        })
+      }, "cap:notify").then(function () {
+        document.getElementById("cap-notify-url").value = "";
+        document.getElementById("cap-notify-secret").value = "";
+        loadCapabilities();
+      }).catch(function (err) { capToast(String(err.message || err), true); });
+    };
+    document.title = pack.title;
+    drawNav();
+    drawOverview();
+    paintAssets();
+    drawReserved();
+    return pack;
+  }
+  function mountBar() {
+    api = Shared.mountOhTopbar(document.getElementById("oh-topbar-host"), {
+      brandText: applyCopy().brand,
+      projects: null,
+      showViewSeg: false,
+      onThemeChange: function () { forwardPrefs(); },
+      onLocaleChange: function () {
+        applyCopy();
+        mountBar();
+        forwardPrefs();
+      }
+    });
+  }
+  document.getElementById("toast-demo").onclick = function () {
+    var toast = document.getElementById("oh-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "oh-toast";
+      toast.className = "oh-toast";
+      document.body.appendChild(toast);
+    }
+    toast.hidden = false;
+    if (kit().showToast) kit().showToast(locale() === "en" ? "Toast preview" : "Toast 预览");
+    else toast.textContent = locale() === "en" ? "Toast preview" : "Toast 预览";
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function () { toast.hidden = true; }, 1800);
+  };
+  mountBar();
+  var startId = "";
+  try { startId = new URLSearchParams(location.search).get("id") || ""; } catch (error) { startId = ""; }
+  if (startId && productById(startId)) setView("ops", startId);
+  else setView("overview");
+  window.addEventListener("message", function (event) {
+    var data = event.data || {};
+    if (data.source !== PREF) return;
+    if (data.key === "platform-theme") Shared.applyTheme(data.value, { notify: false });
+    if (data.key === "platform-locale") {
+      Shared.applyLocale(data.value, { notify: false });
+      applyCopy();
+      if (api && api.applyLabels) api.applyLabels();
+    }
+    forwardPrefs();
+  });
+})();
+</script>
+</body>
+</html>

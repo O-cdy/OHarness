@@ -1,8 +1,13 @@
 {
   "id": "sample",
   "name": "Sample",
-  "icon": "news",
+  "names": {
+    "zh": "样例",
+    "en": "Sample"
+  },
+  "icon": "board",
   "enabled": true,
   "entry": "index.html",
-  "version": "0"
+  "version": "0",
+  "subtitle": "Starter"
 }

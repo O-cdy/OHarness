@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<script>
+try {
+  var earlyTheme = localStorage.getItem("platform-theme");
+  if (earlyTheme !== "light" && earlyTheme !== "dark" && earlyTheme !== "system") {
+    earlyTheme = localStorage.getItem("news-board-theme");
+  }
+  if (earlyTheme === "light" || earlyTheme === "dark" || earlyTheme === "system") {
+    document.documentElement.setAttribute("data-theme", earlyTheme);
+  }
+  var earlyLocale = localStorage.getItem("platform-locale");
+  if (earlyLocale !== "zh" && earlyLocale !== "en") {
+    earlyLocale = localStorage.getItem("news-board-ui-lang");
+  }
+  document.documentElement.lang = earlyLocale === "en" ? "en" : "zh-CN";
+} catch (error) {}
+</script>
+<style>
+__OH_CSS__
+  html, body { margin: 0; min-height: 100%; }
+  body { display: flex; flex-direction: column; min-height: 100dvh; background: var(--oh-bg, var(--bg)); color: var(--oh-ink, var(--ink)); }
+  .admin-subnav {
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+    min-height: var(--oh-subnav-h, 40px); padding: 8px var(--oh-topbar-pad-x, 16px); border-bottom: 1px solid var(--oh-line, var(--line));
+    background: var(--oh-card, var(--card));
+  }
+  .admin-subnav .ops-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .admin-subnav .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .admin-subnav .group-label { font-size: 11px; color: var(--oh-muted, var(--muted)); margin-right: 4px; }
+  .admin-subnav button {
+    border: 1px solid var(--oh-line, var(--line)); background: var(--oh-bg, var(--bg)); color: inherit;
+    border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .admin-subnav button[aria-pressed="true"] { background: var(--oh-nav-on, var(--nav-on)); color: var(--oh-accent, var(--accent)); }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .panel { overflow: auto; }
+  .panel[hidden], .ops[hidden] { display: none !important; }
+  h1 { margin: 0 0 10px; font-size: var(--oh-text-kpi, 22px); font-weight: 650; }
+  h2 { margin: 18px 0 8px; font-size: 14px; }
+  p, li { font-size: var(--oh-text-body, 13px); line-height: 1.55; }
+  .muted { color: var(--oh-muted, var(--muted)); }
+  .product-card {
+    border: 1px solid var(--oh-line, var(--line)); border-radius: 12px; padding: 12px;
+    background: var(--oh-card, var(--card)); margin: 0 0 10px;
+  }
+  .product-card h3 { margin: 0 0 4px; font-size: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .swatch-grid, .type-scale, .preview-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px;
+    border: 1px solid var(--oh-line, var(--line)); border-radius: 8px; background: var(--oh-card, var(--card));
+  }
+  .swatch i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--oh-line, var(--line)); display: block; }
+  .palette { padding: 10px; border: 1px solid var(--oh-line, var(--line)); border-radius: 12px; margin-bottom: 10px; background: var(--oh-bg, var(--bg)); color: var(--oh-ink, var(--ink)); }
+  .palette .swatch { background: var(--oh-card, var(--card)); color: var(--oh-ink, var(--ink)); border-color: var(--oh-line, var(--line)); }
+  .palette .swatch i { border-color: var(--oh-line, var(--line)); }
+  .icons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .icons .icon-preview {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
+    min-width: 72px; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0;
+  }
+  .icons .icon-preview span.glyph {
+    width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--oh-line, var(--line)); border-radius: 10px; background: var(--oh-card, var(--card));
+  }
+  .icons .icon-preview small { font-size: 11px; color: var(--oh-muted, var(--muted)); }
+  .icons svg { width: 18px; height: 18px; }
+  .ops { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .ops iframe { flex: 1; width: 100%; border: 0; min-height: 480px; background: var(--oh-bg, var(--bg)); }
+  .model-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .model-picks label { flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+  .offline { margin: 16px; padding: 12px; border: 1px dashed var(--oh-line, var(--line)); border-radius: 10px; }
+  .cap-grid { display: grid; gap: 12px; }
+  .cap-card { border: 1px solid var(--oh-line, var(--line)); border-radius: 12px; padding: 12px; background: var(--oh-card, var(--card)); }
+  .cap-card label { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; font-size: 12px; }
+  .cap-card input, .cap-card select { font: inherit; padding: 6px 8px; border: 1px solid var(--oh-line, var(--line)); border-radius: 8px; background: var(--oh-input, var(--input)); color: inherit; }
+  .oh-confirm-panel .actions { margin-top: 12px; }
+  #cap-online[hidden], #cap-offline[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="oh-topbar-host"></div>
+<nav class="admin-subnav" id="admin-subnav" aria-label="Admin sections"></nav>
+<main>
+  <section class="panel oh-admin-canvas" id="panel-overview">
+    <h1 id="admin-title">管理后台</h1>
+    <p class="muted" id="admin-lead">这里查看平台范围和只读外观资产。产品任务仍在各产品后台处理。</p>
+    <div id="overview-products"></div>
+  </section>
+  <section class="panel oh-admin-canvas" id="panel-assets" hidden>
+    <h1 id="assets-title">设计资产目录</h1>
+    <p class="muted" id="assets-lead">只读真源是设计令牌和共用界面包。这里不改产品页。</p>
+    <h2 id="assets-palette-title">色板</h2>
+    <div id="assets-palettes"></div>
+    <h2 id="assets-type-title">字阶</h2>
+    <div class="type-scale" id="assets-type"></div>
+    <h2 id="assets-icon-title">图标</h2>
+    <div class="icons" id="admin-icons"></div>
+    <h2 id="assets-comp-title">共享组件</h2>
+    <div id="preview-topbar"></div>
+    <div id="preview-export" style="margin-top:8px"></div>
+    <div class="preview-row" id="assets-preview"></div>
+    <p><button type="button" class="oh-btn" id="toast-demo">Toast</button></p>
+  </section>
+  <section class="panel oh-admin-canvas" id="panel-reserved" hidden>
+    <h1 id="reserved-title">系统能力</h1>
+    <p class="muted" id="reserved-lead">AI Gateway 与平台通知由本机控制面提供。密钥只写不回显。</p>
+    <div id="cap-banner"></div>
+    <div class="offline" id="cap-offline" hidden>
+      <p id="cap-offline-text"></p>
+      <p><code id="cap-offline-cmd">python services/control-plane/run.py</code></p>
+      <div class="actions">
+        <button type="button" class="oh-btn" id="cap-copy-cmd">复制启动命令</button>
+        <button type="button" class="oh-btn" id="cap-recheck">重新检测</button>
+      </div>
+    </div>
+    <div class="cap-grid" id="cap-online" hidden>
+      <article class="cap-card">
+        <h2 id="cap-ai-title">AI Provider</h2>
+        <div id="cap-ai-list"></div>
+        <label id="cap-ai-name-label">名称 <input id="cap-ai-name"></label>
+        <label id="cap-ai-url-label">Base URL <input id="cap-ai-url"></label>
+        <label id="cap-ai-key-label">密钥 <input id="cap-ai-key" type="password" autocomplete="off"></label>
+        <div class="actions"><button type="button" class="oh-btn" id="cap-ai-discover">拉取可用模型</button></div>
+        <div class="model-picks" id="cap-ai-models"></div>
+        <label id="cap-ai-model-add-label">手动添加模型 <input id="cap-ai-model-add"></label>
+        <div class="actions"><button type="button" class="oh-btn" id="cap-ai-add-model">添加模型</button></div>
+        <label id="cap-ai-default-label">默认模型 <select id="cap-ai-default"></select></label>
+        <div class="actions"><button type="button" class="oh-btn primary" id="cap-ai-save">保存 Provider</button></div>
+      </article>
+      <article class="cap-card">
+        <h2 id="cap-notify-title">通知渠道</h2>
+        <div id="cap-notify-list"></div>
+        <label id="cap-notify-name-label">名称 <input id="cap-notify-name"></label>
+        <label id="cap-notify-kind-label">类型
+          <select id="cap-notify-kind">
+            <option value="webhook">Webhook</option>
+            <option value="feishu" id="cap-notify-feishu">飞书</option>
+            <option value="wecom" id="cap-notify-wecom">企微</option>
+          </select>
+        </label>
+        <label id="cap-notify-url-label">URL <input id="cap-notify-url"></label>
+        <label id="cap-notify-secret-label">密钥 <input id="cap-notify-secret" type="password" autocomplete="off"></label>
+        <div class="actions"><button type="button" class="oh-btn primary" id="cap-notify-save">保存渠道</button></div>
+        <h2 id="cap-audit-title">发送审计</h2>
+        <div id="cap-audit-list"></div>
+      </article>
+    </div>
+  </section>
+  <section class="ops" id="panel-ops" hidden>
+    <p class="offline" id="ops-offline" hidden></p>
+    <iframe id="ops-frame" title="Product admin"></iframe>
+  </section>
+</main>
+<script src="../.oharness/runtime.js" onerror="this.remove()"></script>
+<script>
+__OH_IIFE__
+</script>
+<script>
+(function () {
+  var Shared = window.OHShared;
+  var PRODUCTS = __REGISTRY_JSON__;
+  var PRODUCTS_BASE = __PRODUCTS_BASE__;
+  var PREF = "platform-preference";
+  var NAV_PRODUCT = "oh:navigate-product";
+  var ADMIN_ROUTE = "oh:admin-route";
+  var COPY = {
+    zh: {
+      brand: "管理后台",
+      title: "管理后台",
+      lead: "这里查看平台范围和只读外观资产。产品任务仍在各产品后台处理。",
+      platform: "平台全局",
+      ops: "产品运营",
+      overview: "平台概览",
+      assets: "设计资产",
+      reserved: "系统能力",
+      adminNav: "后台分区",
+      assetsTitle: "设计资产目录",
+      assetsLead: "只读真源是设计令牌和共用界面包。这里不改产品页。",
+      palette: "色板",
+      type: "字阶",
+      icons: "图标",
+      comps: "共享组件",
+      reservedTitle: "系统能力",
+      reservedLead: "AI Gateway 与平台通知由本机控制面提供。密钥只写不回显。",
+      capOffline: "本机控制面未启动或未配置。系统能力暂不可写，平台概览、设计资产和产品运营仍可使用。",
+      capRecheck: "重新检测",
+      capDiscover: "拉取可用模型",
+      capAddModel: "添加模型",
+      capDefaultModel: "默认模型",
+      capManualModel: "手动添加模型",
+      capModels: "可用模型",
+      capAuth: "控制面令牌不匹配。请核对 runtime 中的令牌后再试。",
+      capCopy: "复制启动命令",
+      capCopied: "已复制启动命令",
+      capOnline: "控制面已接通。",
+      capProbe: "探测",
+      capDelete: "删除",
+      capTest: "测试发送",
+      capAi: "AI Provider",
+      capNotify: "通知渠道",
+      capAudit: "发送审计",
+      capName: "名称",
+      capSecret: "密钥",
+      capKind: "类型",
+      capUrl: "URL",
+      capFeishu: "飞书",
+      capWecom: "企微",
+      capAuditOk: "成功",
+      capAuditFail: "失败",
+      capUnknownChannel: "通知渠道",
+      capSaveAi: "保存 Provider",
+      capSaveNotify: "保存渠道",
+      capConfirmDelete: "确认删除这项配置？",
+      openBoard: "打开看板",
+      openOps: "进入运营后台",
+      openTab: "新标签打开",
+      backBoard: "返回产品看板",
+      unconfigured: "本机未配置该产品后台端口。",
+      offline: "产品后台未能加载。请确认本机服务已启动后再打开。",
+      copied: "已复制图标名",
+      version: "版本",
+      port: "端口",
+      adminPort: "后台端口",
+      none: "未配置",
+      staticEntry: "静态入口"
+    },
+    en: {
+      brand: "Admin",
+      title: "Admin",
+      lead: "Review the platform scope and read-only appearance assets here. Product work stays in each product console.",
+      platform: "Platform",
+      ops: "Product ops",
+      overview: "Overview",
+      assets: "Assets",
+      reserved: "Capabilities",
+      adminNav: "Admin sections",
+      assetsTitle: "Read-only asset catalog",
+      assetsLead: "Design tokens and shared UI are the read-only source. This page does not edit product screens.",
+      palette: "Palette",
+      type: "Type scale",
+      icons: "Icons",
+      comps: "Shared components",
+      reservedTitle: "System capabilities",
+      reservedLead: "AI Gateway and platform notify come from the local control plane. Secrets are write-only.",
+      capOffline: "The local control plane is not running or not configured. Capabilities cannot be edited. Overview, assets and product consoles still work.",
+      capRecheck: "Recheck",
+      capDiscover: "Fetch models",
+      capAddModel: "Add model",
+      capDefaultModel: "Default model",
+      capManualModel: "Add a model",
+      capModels: "Available models",
+      capAuth: "The control plane token does not match. Check the runtime token and try again.",
+      capCopy: "Copy start command",
+      capCopied: "Start command copied",
+      capOnline: "Control plane is connected.",
+      capProbe: "Probe",
+      capDelete: "Delete",
+      capTest: "Test send",
+      capAi: "AI Provider",
+      capNotify: "Notify channels",
+      capAudit: "Send audit",
+      capName: "Name",
+      capSecret: "Secret",
+      capKind: "Type",
+      capUrl: "URL",
+      capFeishu: "Feishu",
+      capWecom: "WeCom",
+      capAuditOk: "Succeeded",
+      capAuditFail: "Failed",
+      capUnknownChannel: "Notify channel",
+      capSaveAi: "Save provider",
+      capSaveNotify: "Save channel",
+      capConfirmDelete: "Delete this configuration?",
+      openBoard: "Open board",
+      openOps: "Open console",
+      openTab: "Open in new tab",
+      backBoard: "Back to board",
+      unconfigured: "No local admin port is configured for this product.",
+      offline: "The product console did not load. Start the local service, then open it again.",
+      copied: "Icon name copied",
+      version: "Version",
+      port: "Port",
+      adminPort: "Admin port",
+      none: "Not configured",
+      staticEntry: "Static entry"
+    }
+  };
+  var view = "overview";
+  var opsId = "";
+  var api = null;
+  var notifyChannels = [];
+  function locale() {
+    try {
+      var stored = localStorage.getItem("platform-locale") || localStorage.getItem("news-board-ui-lang");
+      return stored === "en" ? "en" : "zh";
+    } catch (error) {
+      return "zh";
+    }
+  }
+  function text() { return COPY[locale()] || COPY.zh; }
+  function runtimeMap() {
+    return window.__OH_RUNTIME__ && typeof window.__OH_RUNTIME__ === "object" ? window.__OH_RUNTIME__ : {};
+  }
+  function productById(id) {
+    for (var i = 0; i < PRODUCTS.length; i += 1) if (PRODUCTS[i].id === id) return PRODUCTS[i];
+    return null;
+  }
+  function productLabel(product) {
+    if (!product) return "";
+    var names = product.names && typeof product.names === "object" ? product.names : {};
+    return String(names[locale()] || product.name || "").trim();
+  }
+  function embedded() {
+    try { return window.parent && window.parent !== window; } catch (error) { return true; }
+  }
+  function localHref(port, path) {
+    return "http:" + "//127.0.0.1:" + port + path;
+  }
+  function adminHref(product) {
+    var rec = runtimeMap()[product.id] || {};
+    if (rec.admin_port) return localHref(rec.admin_port, "/?embed=admin");
+    if (rec.port && product.admin_entry) {
+      var entry = String(product.admin_entry);
+      var dir = entry.indexOf("/") === -1 ? "" : entry.slice(0, entry.lastIndexOf("/") + 1);
+      return localHref(rec.port, "/" + dir + "?embed=admin");
+    }
+    return "";
+  }
+  function boardHref(product) {
+    return PRODUCTS_BASE + "/" + product.dir + "/" + product.entry;
+  }
+  function postParent(payload) {
+    if (!embedded()) return;
+    try { window.parent.postMessage(payload, "*"); } catch (error) {}
+  }
+  function currentPref(key) {
+    try { return localStorage.getItem(key); } catch (error) { return null; }
+  }
+  function forwardPrefs() {
+    var frame = document.getElementById("ops-frame");
+    if (!frame || !frame.contentWindow || view !== "ops") return;
+    var theme = currentPref("platform-theme");
+    var loc = currentPref("platform-locale");
+    try {
+      if (theme) frame.contentWindow.postMessage({ source: PREF, key: "platform-theme", value: theme }, "*");
+      if (loc) frame.contentWindow.postMessage({ source: PREF, key: "platform-locale", value: loc }, "*");
+    } catch (error) {}
+  }
+  function openBoard(product) {
+    if (embedded()) {
+      postParent({ source: NAV_PRODUCT, productId: product.id });
+      return;
+    }
+    location.href = boardHref(product);
+  }
+  function setView(next, productId) {
+    view = next;
+    opsId = productId || "";
+    document.getElementById("panel-overview").hidden = view !== "overview";
+    document.getElementById("panel-assets").hidden = view !== "assets";
+    document.getElementById("panel-reserved").hidden = view !== "reserved";
+    document.getElementById("panel-ops").hidden = view !== "ops";
+    drawNav();
+    if (view === "ops") mountOps(opsId);
+    postParent({ source: ADMIN_ROUTE, productId: view === "ops" ? opsId : "" });
+  }
+  function drawNav() {
+    var pack = text();
+    var nav = document.getElementById("admin-subnav");
+    nav.replaceChildren();
+    function group(label, items) {
+      var wrap = document.createElement("div");
+      wrap.className = "group";
+      var cap = document.createElement("span");
+      cap.className = "group-label";
+      cap.textContent = label;
+      wrap.appendChild(cap);
+      items.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = item.label;
+        btn.setAttribute("aria-pressed", String(item.active));
+        btn.onclick = item.onClick;
+        wrap.appendChild(btn);
+      });
+      nav.appendChild(wrap);
+    }
+    group(pack.platform, [
+      { label: pack.overview, active: view === "overview", onClick: function () { setView("overview"); } },
+      { label: pack.assets, active: view === "assets", onClick: function () { setView("assets"); } },
+      { label: pack.reserved, active: view === "reserved", onClick: function () { setView("reserved"); } }
+    ]);
+    group(pack.ops, PRODUCTS.map(function (product) {
+      return {
+        label: productLabel(product),
+        active: view === "ops" && opsId === product.id,
+        onClick: function () { setView("ops", product.id); }
+      };
+    }));
+    if (view === "ops") {
+      var product = productById(opsId);
+      var actions = document.createElement("div");
+      actions.className = "ops-actions";
+      var title = document.createElement("strong");
+      title.id = "ops-title";
+      title.textContent = product ? productLabel(product) : "";
+      var openTab = document.createElement("button");
+      openTab.type = "button";
+      openTab.className = "oh-btn";
+      openTab.id = "ops-open-tab";
+      openTab.textContent = pack.openTab;
+      var back = document.createElement("button");
+      back.type = "button";
+      back.className = "oh-btn";
+      back.id = "ops-back-board";
+      back.textContent = pack.backBoard;
+      actions.append(title, openTab, back);
+      nav.appendChild(actions);
+    }
+  }
+  function drawOverview() {
+    var pack = text();
+    var box = document.getElementById("overview-products");
+    box.replaceChildren();
+    PRODUCTS.forEach(function (product) {
+      var rec = runtimeMap()[product.id] || {};
+      var card = document.createElement("article");
+      card.className = "product-card";
+      var title = document.createElement("h3");
+      title.textContent = productLabel(product);
+      var sub = document.createElement("p");
+      sub.className = "muted";
+      var subtitle = locale() === "en" ? "" : String(product.subtitle || "").trim();
+      sub.textContent = subtitle ? (subtitle + " · " + pack.version + " " + product.version) : (pack.version + " " + product.version);
+      var ports = document.createElement("p");
+      ports.className = "muted";
+      var portLabel = rec.port || ((!rec.port && rec.admin_port) ? pack.staticEntry : pack.none);
+      ports.textContent = pack.port + " " + portLabel + " · " + pack.adminPort + " " + (rec.admin_port || rec.port || pack.none);
+      var actions = document.createElement("div");
+      actions.className = "actions";
+      var boardBtn = document.createElement("button");
+      boardBtn.type = "button";
+      boardBtn.className = "oh-btn";
+      boardBtn.textContent = pack.openBoard;
+      boardBtn.onclick = function () { openBoard(product); };
+      var opsBtn = document.createElement("button");
+      opsBtn.type = "button";
+      opsBtn.className = "oh-btn primary";
+      opsBtn.textContent = pack.openOps;
+      opsBtn.onclick = function () { setView("ops", product.id); };
+      actions.append(boardBtn, opsBtn);
+      card.append(title, sub, ports, actions);
+      box.appendChild(card);
+    });
+  }
+  function paintPalette(host, theme) {
+    var names = ["--oh-bg", "--oh-card", "--oh-ink", "--oh-muted", "--oh-line", "--oh-accent"];
+    var wrap = document.createElement("div");
+    wrap.className = "palette " + theme;
+    wrap.setAttribute("data-theme", theme);
+    host.appendChild(wrap);
+    names.forEach(function (name) {
+      var item = document.createElement("span");
+      item.className = "swatch";
+      var chip = document.createElement("i");
+      var value = getComputedStyle(wrap).getPropertyValue(name).trim();
+      chip.style.background = value || ("var(" + name + ")");
+      var label = document.createElement("span");
+      label.textContent = name + " " + (value || "");
+      item.append(chip, label);
+      wrap.appendChild(item);
+    });
+  }
+  function paintAssets() {
+    var host = document.getElementById("assets-palettes");
+    host.replaceChildren();
+    paintPalette(host, "light");
+    paintPalette(host, "dark");
+    var type = document.getElementById("assets-type");
+    type.replaceChildren();
+    [["brand", "14px / 650"], ["sub", "12px"], ["body", "13px"], ["kpi", "22px"]].forEach(function (row) {
+      var item = document.createElement("div");
+      item.className = "swatch";
+      item.textContent = row[0] + " " + row[1];
+      type.appendChild(item);
+    });
+    var icons = document.getElementById("admin-icons");
+    icons.replaceChildren();
+    Object.keys(Shared.ICONS || {}).forEach(function (name) {
+      var cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "icon-preview";
+      var glyph = document.createElement("span");
+      glyph.className = "glyph";
+      glyph.innerHTML = Shared.iconHtml(name);
+      var caption = document.createElement("small");
+      caption.textContent = name;
+      cell.append(glyph, caption);
+      cell.onclick = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(name);
+        caption.textContent = text().copied;
+        setTimeout(function () { caption.textContent = name; }, 1200);
+      };
+      icons.appendChild(cell);
+    });
+    Shared.mountOhTopbar(document.getElementById("preview-topbar"), {
+      brandText: "Sample",
+      subtitle: "Preview",
+      projects: [{ id: "a", name: "Alpha" }],
+      showViewSeg: false,
+      idPrefix: "preview-"
+    });
+    Shared.mountOhTopbar(document.getElementById("preview-export"), {
+      brandText: "Sample",
+      exportBrand: "Sample Public",
+      mode: "export",
+      projects: null,
+      showViewSeg: false,
+      idPrefix: "export-"
+    });
+    var preview = document.getElementById("assets-preview");
+    preview.replaceChildren();
+    var iconBtn = document.createElement("button");
+    iconBtn.type = "button";
+    iconBtn.className = "oh-icon-btn";
+    iconBtn.innerHTML = Shared.iconHtml("refresh");
+    var seg = document.createElement("div");
+    seg.className = "oh-segmented";
+    ["A", "B"].forEach(function (label, index) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.setAttribute("aria-pressed", String(index === 0));
+      seg.appendChild(b);
+    });
+    var pill = document.createElement("span");
+    pill.className = "oh-pill ok";
+    pill.textContent = "ok";
+    preview.append(iconBtn, seg, pill);
+  }
+  function kit() { return window.OHAdminKit || {}; }
+  function platformRuntime() {
+    var rec = runtimeMap().platform;
+    return rec && typeof rec === "object" ? rec : {};
+  }
+  function platformBase() {
+    var rec = platformRuntime();
+    if (!rec.admin_port) return "";
+    return "http:" + "//127.0.0.1:" + rec.admin_port;
+  }
+  function capToast(message, bad) {
+    if (kit().showToast) kit().showToast(message, { bad: !!bad });
+  }
+  function capFetch(path, opts, key) {
+    var rec = platformRuntime();
+    var next = opts || {};
+    return kit().apiFetch(key || "cap", platformBase() + path, {
+      token: rec.token,
+      method: next.method || "GET",
+      body: next.body
+    });
+  }
+  function showCapOffline(message) {
+    var pack = text();
+    document.getElementById("cap-online").hidden = true;
+    document.getElementById("cap-offline").hidden = false;
+    document.getElementById("cap-offline-text").textContent = message || pack.capOffline;
+    document.getElementById("cap-copy-cmd").textContent = pack.capCopy;
+    document.getElementById("cap-recheck").textContent = pack.capRecheck;
+    document.getElementById("cap-banner").replaceChildren();
+  }
+  var draftModels = [];
+  function paintModelPicks() {
+    var pack = text();
+    var host = document.getElementById("cap-ai-models");
+    var select = document.getElementById("cap-ai-default");
+    var current = select.value;
+    host.replaceChildren();
+    select.replaceChildren();
+    draftModels.forEach(function (name) {
+      var label = document.createElement("label");
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = true;
+      box.onchange = function () {
+        if (!box.checked) {
+          draftModels = draftModels.filter(function (item) { return item !== name; });
+          paintModelPicks();
+        }
+      };
+      label.append(box, document.createTextNode(name));
+      host.appendChild(label);
+      var option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    });
+    if (draftModels.indexOf(current) !== -1) select.value = current;
+    else if (draftModels.length) select.value = draftModels[0];
+    select.setAttribute("aria-label", pack.capDefaultModel);
+  }
+  function addDraftModel(name) {
+    var textName = String(name || "").trim();
+    if (!textName || draftModels.indexOf(textName) !== -1) return;
+    draftModels.push(textName);
+    paintModelPicks();
+  }
+  function showCapAuthError(message) {
+    document.getElementById("cap-offline").hidden = true;
+    document.getElementById("cap-online").hidden = false;
+    if (kit().renderStateBanner) {
+      kit().renderStateBanner(document.getElementById("cap-banner"), { status: "error", message: message });
+    }
+    capToast(message, true);
+  }
+  function renderProviders(items) {
+    var pack = text();
+    var host = document.getElementById("cap-ai-list");
+    host.replaceChildren();
+    (items || []).forEach(function (item) {
+      var row = document.createElement("p");
+      var models = (item.models && item.models.length) ? item.models.join(", ") : (item.model || pack.none);
+      row.textContent = item.name + " · " + models + " · " + (item.default_model || item.model || pack.none) + " · " + (item.has_key ? item.key_tail : pack.none);
+      var discover = document.createElement("button");
+      discover.type = "button";
+      discover.className = "oh-btn";
+      discover.textContent = pack.capDiscover;
+      discover.onclick = function () {
+        capFetch("/api/v1/ai/providers/" + item.id + "/discover-models", { method: "POST", body: "{}" }, "cap:ai").then(function (result) {
+          if (!result.ok) {
+            capToast(result.detail || "FAIL", true);
+            return;
+          }
+          draftModels = (result.models || []).slice();
+          document.getElementById("cap-ai-name").value = item.name || "";
+          document.getElementById("cap-ai-url").value = item.base_url || "";
+          paintModelPicks();
+          if (item.default_model) document.getElementById("cap-ai-default").value = item.default_model;
+          capToast(pack.capModels + " " + draftModels.length, false);
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      var probe = document.createElement("button");
+      probe.type = "button";
+      probe.className = "oh-btn";
+      probe.textContent = pack.capProbe;
+      probe.onclick = function () {
+        capFetch("/api/v1/ai/providers/" + item.id + "/probe", { method: "POST", body: "{}" }, "cap:ai").then(function (result) {
+          capToast((result.ok ? "OK " : "FAIL ") + (result.status || ""), !result.ok);
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "oh-btn";
+      del.textContent = pack.capDelete;
+      del.onclick = function () {
+        var go = kit().confirmDialog
+          ? kit().confirmDialog({ message: pack.capConfirmDelete })
+          : Promise.resolve(true);
+        go.then(function (ok) {
+          if (!ok) return;
+          return capFetch("/api/v1/ai/providers/" + item.id, { method: "DELETE" }, "cap:ai").then(loadCapabilities);
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      row.append(discover, probe, del);
+      host.appendChild(row);
+    });
+  }
+  function renderChannels(items) {
+    var pack = text();
+    var host = document.getElementById("cap-notify-list");
+    host.replaceChildren();
+    notifyChannels = items || [];
+    (items || []).forEach(function (item) {
+      var row = document.createElement("p");
+      row.textContent = item.name + " · " + item.kind + " · " + (item.url_masked || "");
+      var testBtn = document.createElement("button");
+      testBtn.type = "button";
+      testBtn.className = "oh-btn";
+      testBtn.textContent = pack.capTest;
+      testBtn.onclick = function () {
+        capFetch("/api/v1/notify/channels/" + item.id + "/test", { method: "POST", body: "{}" }, "cap:notify").then(function (result) {
+          capToast(result.ok ? pack.capOnline : (result.detail || "FAIL"), !result.ok);
+          loadCapabilities();
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "oh-btn";
+      del.textContent = pack.capDelete;
+      del.onclick = function () {
+        var go = kit().confirmDialog
+          ? kit().confirmDialog({ message: pack.capConfirmDelete })
+          : Promise.resolve(true);
+        go.then(function (ok) {
+          if (!ok) return;
+          return capFetch("/api/v1/notify/channels/" + item.id, { method: "DELETE" }, "cap:notify").then(loadCapabilities);
+        }).catch(function (err) { capToast(String(err.message || err), true); });
+      };
+      row.append(testBtn, del);
+      host.appendChild(row);
+    });
+  }
+  function renderAudit(items) {
+    var host = document.getElementById("cap-audit-list");
+    host.replaceChildren();
+    var pack = text();
+    (items || []).slice(-8).forEach(function (item) {
+      var row = document.createElement("p");
+      row.className = "muted";
+      var channel = (notifyChannels || []).find(function (entry) { return entry.id === item.channel_id; });
+      var name = (channel && channel.name) || pack.capUnknownChannel;
+      row.textContent = (item.at || "") + " · " + name + " · " + (item.ok ? pack.capAuditOk : pack.capAuditFail);
+      host.appendChild(row);
+    });
+  }
+  function loadCapabilities() {
+    var pack = text();
+    document.getElementById("cap-ai-title").textContent = pack.capAi;
+    document.getElementById("cap-notify-title").textContent = pack.capNotify;
+    document.getElementById("cap-audit-title").textContent = pack.capAudit;
+    document.getElementById("cap-ai-save").textContent = pack.capSaveAi;
+    document.getElementById("cap-ai-discover").textContent = pack.capDiscover;
+    document.getElementById("cap-ai-add-model").textContent = pack.capAddModel;
+    document.getElementById("cap-notify-save").textContent = pack.capSaveNotify;
+    document.getElementById("cap-copy-cmd").textContent = pack.capCopy;
+    document.getElementById("cap-recheck").textContent = pack.capRecheck;
+    document.getElementById("cap-ai-name-label").childNodes[0].textContent = pack.capName + " ";
+    document.getElementById("cap-ai-url-label").childNodes[0].textContent = "Base URL ";
+    document.getElementById("cap-ai-key-label").childNodes[0].textContent = pack.capSecret + " ";
+    document.getElementById("cap-ai-model-add-label").childNodes[0].textContent = pack.capManualModel + " ";
+    document.getElementById("cap-ai-default-label").childNodes[0].textContent = pack.capDefaultModel + " ";
+    document.getElementById("cap-notify-name-label").childNodes[0].textContent = pack.capName + " ";
+    document.getElementById("cap-notify-kind-label").childNodes[0].textContent = pack.capKind + " ";
+    document.getElementById("cap-notify-url-label").childNodes[0].textContent = pack.capUrl + " ";
+    document.getElementById("cap-notify-secret-label").childNodes[0].textContent = pack.capSecret + " ";
+    document.getElementById("cap-notify-feishu").textContent = pack.capFeishu;
+    document.getElementById("cap-notify-wecom").textContent = pack.capWecom;
+    document.getElementById("cap-ai-name").setAttribute("aria-label", pack.capName);
+    document.getElementById("cap-ai-url").setAttribute("aria-label", "Base URL");
+    document.getElementById("cap-ai-key").setAttribute("aria-label", pack.capSecret);
+    document.getElementById("cap-ai-model-add").setAttribute("aria-label", pack.capManualModel);
+    document.getElementById("cap-ai-default").setAttribute("aria-label", pack.capDefaultModel);
+    document.getElementById("cap-notify-name").setAttribute("aria-label", pack.capName);
+    document.getElementById("cap-notify-kind").setAttribute("aria-label", pack.capKind);
+    document.getElementById("cap-notify-url").setAttribute("aria-label", pack.capUrl);
+    document.getElementById("cap-notify-secret").setAttribute("aria-label", pack.capSecret);
+    document.getElementById("admin-subnav").setAttribute("aria-label", pack.adminNav);
+    if (!platformBase() || !platformRuntime().token) {
+      showCapOffline(pack.capOffline);
+      return;
+    }
+    capFetch("/api/v1/health", {}, "cap:health").then(function () {
+      return Promise.all([
+        capFetch("/api/v1/ai/providers", {}, "cap:ai"),
+        capFetch("/api/v1/notify/channels", {}, "cap:notify"),
+        capFetch("/api/v1/notify/audit", {}, "cap:audit")
+      ]);
+    }).then(function (rows) {
+      document.getElementById("cap-offline").hidden = true;
+      document.getElementById("cap-online").hidden = false;
+      if (kit().renderStateBanner) {
+        kit().renderStateBanner(document.getElementById("cap-banner"), { status: "ready" });
+      }
+      renderProviders(rows[0].items || []);
+      renderChannels(rows[1].items || []);
+      renderAudit(rows[2].items || []);
+    }).catch(function (err) {
+      if (err && err.status === 401) {
+        showCapAuthError(pack.capAuth);
+        return;
+      }
+      showCapOffline(pack.capOffline);
+    });
+  }
+  function drawReserved() {
+    loadCapabilities();
+  }
+  function mountOps(id) {
+    var pack = text();
+    var product = productById(id);
+    var frame = document.getElementById("ops-frame");
+    var offline = document.getElementById("ops-offline");
+    offline.hidden = true;
+    frame.hidden = false;
+    if (!product) return;
+    var href = adminHref(product);
+    var openTab = document.getElementById("ops-open-tab");
+    var backBoard = document.getElementById("ops-back-board");
+    if (openTab) openTab.onclick = function () {
+      if (href) window.open(href, "_blank", "noopener");
+    };
+    if (backBoard) backBoard.onclick = function () { openBoard(product); };
+    if (!href) {
+      frame.removeAttribute("src");
+      frame.hidden = true;
+      offline.hidden = false;
+      offline.textContent = pack.unconfigured;
+      return;
+    }
+    var timer = setTimeout(function () {
+      offline.hidden = false;
+      offline.textContent = pack.offline;
+    }, 8000);
+    frame.onload = function () {
+      clearTimeout(timer);
+      offline.hidden = true;
+      forwardPrefs();
+      [200, 600, 1200].forEach(function (delay) { setTimeout(forwardPrefs, delay); });
+    };
+    frame.src = href;
+  }
+  function applyCopy() {
+    var pack = text();
+    document.getElementById("admin-title").textContent = pack.title;
+    document.getElementById("admin-lead").textContent = pack.lead;
+    document.getElementById("assets-title").textContent = pack.assetsTitle;
+    document.getElementById("assets-lead").textContent = pack.assetsLead;
+    document.getElementById("assets-palette-title").textContent = pack.palette;
+    document.getElementById("assets-type-title").textContent = pack.type;
+    document.getElementById("assets-icon-title").textContent = pack.icons;
+    document.getElementById("assets-comp-title").textContent = pack.comps;
+    document.getElementById("reserved-title").textContent = pack.reservedTitle;
+    document.getElementById("reserved-lead").textContent = pack.reservedLead;
+    loadCapabilities();
+    document.getElementById("cap-copy-cmd").onclick = function () {
+      var cmd = document.getElementById("cap-offline-cmd").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd);
+      capToast(text().capCopied, false);
+    };
+    document.getElementById("cap-recheck").onclick = function () { loadCapabilities(); };
+    document.getElementById("cap-ai-discover").onclick = function () {
+      capFetch("/api/v1/ai/providers/discover-models", {
+        method: "POST",
+        body: JSON.stringify({
+          base_url: document.getElementById("cap-ai-url").value,
+          api_key: document.getElementById("cap-ai-key").value
+        })
+      }, "cap:ai").then(function (result) {
+        if (!result.ok) {
+          capToast(result.detail || "FAIL", true);
+          return;
+        }
+        (result.models || []).forEach(addDraftModel);
+        capToast(text().capModels + " " + draftModels.length, false);
+      }).catch(function (err) { capToast(String(err.message || err), true); });
+    };
+    document.getElementById("cap-ai-add-model").onclick = function () {
+      addDraftModel(document.getElementById("cap-ai-model-add").value);
+      document.getElementById("cap-ai-model-add").value = "";
+    };
+    document.getElementById("cap-ai-save").onclick = function () {
+      var selected = draftModels.slice();
+      var fallback = document.getElementById("cap-ai-default").value;
+      capFetch("/api/v1/ai/providers", {
+        method: "POST",
+        body: JSON.stringify({
+          name: document.getElementById("cap-ai-name").value,
+          base_url: document.getElementById("cap-ai-url").value,
+          models: selected,
+          default_model: fallback,
+          model: fallback,
+          api_key: document.getElementById("cap-ai-key").value
+        })
+      }, "cap:ai").then(function () {
+        document.getElementById("cap-ai-key").value = "";
+        draftModels = [];
+        paintModelPicks();
+        loadCapabilities();
+      }).catch(function (err) { capToast(String(err.message || err), true); });
+    };
+    document.getElementById("cap-notify-save").onclick = function () {
+      capFetch("/api/v1/notify/channels", {
+        method: "POST",
+        body: JSON.stringify({
+          name: document.getElementById("cap-notify-name").value,
+          kind: document.getElementById("cap-notify-kind").value,
+          url: document.getElementById("cap-notify-url").value,
+          secret: document.getElementById("cap-notify-secret").value
+        })
+      }, "cap:notify").then(function () {
+        document.getElementById("cap-notify-url").value = "";
+        document.getElementById("cap-notify-secret").value = "";
+        loadCapabilities();
+      }).catch(function (err) { capToast(String(err.message || err), true); });
+    };
+    document.title = pack.title;
+    drawNav();
+    drawOverview();
+    paintAssets();
+    drawReserved();
+    return pack;
+  }
+  function mountBar() {
+    api = Shared.mountOhTopbar(document.getElementById("oh-topbar-host"), {
+      brandText: applyCopy().brand,
+      projects: null,
+      showViewSeg: false,
+      onThemeChange: function () { forwardPrefs(); },
+      onLocaleChange: function () {
+        applyCopy();
+        mountBar();
+        forwardPrefs();
+      }
+    });
+  }
+  document.getElementById("toast-demo").onclick = function () {
+    var toast = document.getElementById("oh-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "oh-toast";
+      toast.className = "oh-toast";
+      document.body.appendChild(toast);
+    }
+    toast.hidden = false;
+    if (kit().showToast) kit().showToast(locale() === "en" ? "Toast preview" : "Toast 预览");
+    else toast.textContent = locale() === "en" ? "Toast preview" : "Toast 预览";
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function () { toast.hidden = true; }, 1800);
+  };
+  mountBar();
+  var startId = "";
+  try { startId = new URLSearchParams(location.search).get("id") || ""; } catch (error) { startId = ""; }
+  if (startId && productById(startId)) setView("ops", startId);
+  else setView("overview");
+  window.addEventListener("message", function (event) {
+    var data = event.data || {};
+    if (data.source !== PREF) return;
+    if (data.key === "platform-theme") Shared.applyTheme(data.value, { notify: false });
+    if (data.key === "platform-locale") {
+      Shared.applyLocale(data.value, { notify: false });
+      applyCopy();
+      if (api && api.applyLabels) api.applyLabels();
+    }
+    forwardPrefs();
+  });
+})();
+</script>
+</body>
+</html>

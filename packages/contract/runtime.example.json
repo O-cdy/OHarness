@@ -1,0 +1,13 @@
+{
+  "products": {
+    "shop-intel": {
+      "port": 8768
+    },
+    "news": {
+      "admin_port": 8766
+    }
+  },
+  "platform": {
+    "admin_port": 8790
+  }
+}

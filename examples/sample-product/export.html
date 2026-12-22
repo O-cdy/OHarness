@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Export</title>
+<script>
+try {
+  var earlyTheme = localStorage.getItem("platform-theme") || "system";
+  if (earlyTheme === "light" || earlyTheme === "dark" || earlyTheme === "system") {
+    document.documentElement.setAttribute("data-theme", earlyTheme);
+  }
+  var earlyLocale = localStorage.getItem("platform-locale");
+  document.documentElement.lang = earlyLocale === "en" ? "en" : "zh-CN";
+} catch (error) {}
+</script>
+<link rel="stylesheet" href="vendor/oh/oh-shared.css">
+<style>
+  html { overflow-x: hidden; }
+  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--oh-bg); color: var(--oh-ink); font: 13px/1.55 var(--oh-font); }
+  main { flex: 1 1 auto; box-sizing: border-box; }
+  h1 { margin: 0 0 12px; font-size: var(--oh-text-kpi); font-weight: 650; }
+  p { margin: 0; max-width: 40rem; }
+</style>
+</head>
+<body>
+<div id="oh-topbar-host"></div>
+<main class="oh-board-canvas">
+  <h1>Sample Export</h1>
+  <p>外发视图隐藏项目胶囊和后台入口，品牌锁定为对外名。</p>
+</main>
+<script src="vendor/oh/oh-shared.iife.js"></script>
+<script>
+window.OHShared.mountOhTopbar(document.getElementById("oh-topbar-host"), {
+  mode: "export",
+  brandText: "Sample",
+  exportBrand: "Sample Public",
+  subtitle: "Starter",
+  projects: [{ id: "alpha", name: "Alpha" }],
+  showViewSeg: true,
+  updatedAt: null
+});
+</script>
+</body>
+</html>

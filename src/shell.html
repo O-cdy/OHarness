@@ -21,58 +21,61 @@ try {
 } catch (error) {}
 </script>
 <style>
-  :root, html[data-theme="light"] {
-    color-scheme: light;
-    --bg:#f4f7fb; --card:#ffffff; --ink:#1c2430; --muted:#6b7785; --line:#e2e8f0;
-    --accent:#2563eb; --nav-on:#e7eef8; --nav-hover:#f3f6fb;
-  }
-  html[data-theme="dark"] {
-    color-scheme: dark;
-    --bg:#0f141b; --card:#18202b; --ink:#e7eef6; --muted:#9aa8b8; --line:#2c3848;
-    --accent:#7aa2ff; --nav-on:#243348; --nav-hover:#1e2836;
-  }
-  @media (prefers-color-scheme: dark) {
-    html[data-theme="system"] {
-      color-scheme: dark;
-      --bg:#0f141b; --card:#18202b; --ink:#e7eef6; --muted:#9aa8b8; --line:#2c3848;
-      --accent:#7aa2ff; --nav-on:#243348; --nav-hover:#1e2836;
-    }
-  }
+__OH_CSS__
   * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:16px/1.55 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; }
+  html, body { margin:0; height:100%; background:var(--oh-bg); color:var(--oh-ink); font:16px/1.55 var(--oh-font); }
   button { font:inherit; color:inherit; }
-  .shell { --rail-width:76px; position:relative; display:grid; grid-template-columns:var(--rail-width) minmax(0,1fr); height:100dvh; max-height:100dvh; overflow:hidden; background:var(--bg); }
-  .shell.is-narrow { --rail-width:52px; }
+  .shell { --rail-width:76px; position:relative; display:grid; grid-template-columns:var(--rail-width) minmax(0,1fr); height:100dvh; max-height:100dvh; overflow:hidden; background:var(--oh-bg); }
+  .shell.is-narrow { --rail-width:var(--oh-rail-collapsed-w, 56px); }
   .platform-rail { grid-column:1; grid-row:1; }
   .product-pane { grid-column:2; grid-row:1; position:relative; z-index:1; min-width:0; min-height:0; height:100%; }
-  .rail-mask { display:none; position:absolute; inset:0; z-index:2; background:color-mix(in srgb, var(--ink) 40%, transparent); }
+  .rail-mask { display:none; position:absolute; inset:0; z-index:2; background:color-mix(in srgb, var(--oh-ink) 40%, transparent); }
   .shell.is-rail-overlay .rail-mask { display:block; }
   .shell.is-rail-overlay .platform-rail { position:absolute; z-index:3; top:0; left:0; bottom:0; width:var(--overlay-width, 76px); height:100%; overflow-y:auto; overscroll-behavior:contain; }
-  .shell.is-rail-collapsed { --rail-width:52px; }
-  .shell.is-rail-collapsed .platform-board span { display:none; }
-  .shell.is-rail-collapsed .platform-board { width:36px; padding:8px 2px; justify-content:center; }
-  .shell.is-rail-collapsed .platform-rail { padding:12px 4px; }
+  .shell.is-rail-collapsed { --rail-width:var(--oh-rail-collapsed-w, 56px); }
+  .shell.is-rail-collapsed .platform-board span,
+  .shell.is-rail-collapsed .platform-admin span,
+  .shell.is-rail-collapsed .platform-brand,
+  .shell.is-rail-collapsed .platform-group { display:none; }
+  .shell.is-rail-collapsed .platform-board,
+  .shell.is-rail-collapsed .platform-admin { width:100%; padding:8px 0; justify-content:center; }
+  .shell.is-rail-collapsed .platform-rail { padding:10px 6px; }
+  .shell.is-rail-collapsed .platform-rail-head { justify-content:center; padding:0; }
   .shell:not(.is-rail-collapsed) #platform-expand svg { transform:rotate(180deg); }
-  .platform-rail { height:100%; overflow:hidden; display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 0; background:var(--card); border-right:1px solid var(--line); }
-  .platform-boards { display:flex; flex-direction:column; align-items:stretch; gap:6px; width:100%; }
-  .platform-board { width:auto; max-width:100%; border:0; background:transparent; border-radius:12px; display:flex; flex-direction:row; align-items:center; gap:8px; padding:8px; color:var(--muted); cursor:pointer; }
-  .platform-board.on { background:var(--nav-on); color:var(--ink); box-shadow:inset 3px 0 0 var(--accent); }
-  .platform-board:hover:not(.on) { background:var(--nav-hover); }
-  .platform-board:focus-visible, .platform-expand:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
-  .platform-board span { display:block; max-width:none; font-size:14px; font-weight:600; line-height:1.3; text-align:left; overflow:visible; text-overflow:clip; white-space:nowrap; }
-  .platform-board svg, .platform-expand svg { width:18px; height:18px; display:block; flex:none; }
-  .platform-expand { display:grid; margin-top:auto; width:40px; height:40px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--muted); place-items:center; cursor:pointer; flex:none; }
+  .platform-rail { height:100%; overflow:hidden; display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:10px 8px; background:var(--oh-card); border-right:1px solid var(--oh-line); }
+  .platform-rail-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:40px; padding:0 4px; }
+  .platform-brand { font-size:14px; font-weight:650; letter-spacing:.01em; color:var(--oh-ink); white-space:nowrap; }
+  .platform-group { margin:4px 8px 0; font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--oh-muted); }
+  .platform-boards { display:flex; flex-direction:column; align-items:stretch; gap:4px; width:100%; flex:1 1 auto; padding:0 2px; }
+  .platform-board, .platform-admin { position:relative; width:100%; max-width:100%; border:0; background:transparent; border-radius:8px; display:flex; flex-direction:row; align-items:center; gap:8px; padding:8px 10px; color:var(--oh-muted); cursor:pointer; transition:background .16s ease, color .16s ease; }
+  .platform-board.on, .platform-admin.on { background:var(--oh-nav-on); color:var(--oh-accent); }
+  .platform-board.on::before, .platform-admin.on::before { content:""; position:absolute; left:4px; top:8px; bottom:8px; width:3px; border-radius:999px; background:var(--oh-accent); }
+  .shell.is-rail-collapsed .platform-board.on::before,
+  .shell.is-rail-collapsed .platform-admin.on::before { display:none; }
+  .platform-board:hover:not(.on), .platform-admin:hover:not(.on) { background:var(--oh-nav-hover); }
+  .platform-board:focus-visible, .platform-admin:focus-visible, .platform-expand:focus-visible { outline:2px solid var(--oh-accent); outline-offset:-2px; }
+  .platform-board span, .platform-admin span { display:block; max-width:none; font-size:14px; font-weight:600; line-height:1.3; text-align:left; overflow:visible; text-overflow:clip; white-space:nowrap; }
+  .platform-board svg, .platform-admin svg, .platform-expand svg { width:18px; height:18px; display:block; flex:none; }
+  .platform-expand { display:grid; width:32px; height:32px; border:0; border-radius:8px; background:transparent; color:var(--oh-muted); place-items:center; cursor:pointer; flex:none; }
   .platform-expand svg { transition:transform .16s ease; }
-  .product-frame { width:100%; height:100%; border:0; background:var(--bg); }
+  .platform-admin-wrap { margin-top:auto; width:100%; display:flex; justify-content:stretch; padding:10px 2px 0; border-top:1px solid var(--oh-line); }
+  .product-frame { width:100%; height:100%; border:0; background:var(--oh-bg); }
 </style>
 </head>
 <body>
 <div class="shell" id="shell">
   <aside class="platform-rail" id="platform-rail">
+    <div class="platform-rail-head">
+      <strong class="platform-brand">OHarness</strong>
+      <button type="button" class="platform-expand" id="platform-expand" aria-label="展开侧栏" title="展开侧栏" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <p class="platform-group" id="platform-group">产品看板</p>
     <nav class="platform-boards" id="platform-boards"></nav>
-    <button type="button" class="platform-expand" id="platform-expand" aria-label="展开侧栏" title="展开侧栏" aria-expanded="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
+    <div class="platform-admin-wrap">
+      <button type="button" class="platform-admin" id="platform-admin"></button>
+    </div>
   </aside>
   <div class="product-pane">
     <div class="rail-mask" id="rail-mask"></div>
@@ -80,23 +83,30 @@ try {
   </div>
 </div>
 <script>
+__OH_IIFE__
+</script>
+<script>
 const PRODUCTS = __REGISTRY_JSON__;
+const PRODUCTS_BASE = __PRODUCTS_BASE__;
+const ADMIN_HREF = __ADMIN_HREF__;
+const RUNTIME_PORTS = __RUNTIME_PORTS__;
 const PREF_SOURCE = "platform-preference";
+const NAV_ADMIN = "oh:navigate-admin";
+const NAV_PRODUCT = "oh:navigate-product";
+const ADMIN_ROUTE = "oh:admin-route";
 const THEME_VALUES = ["light", "dark", "system"];
 const LOCALE_VALUES = ["zh", "en"];
 const RAIL_VALUES = ["collapsed", "expanded"];
 const COPY = {
-  zh: { title: "产品", frame: "产品", expand: "展开侧栏", collapse: "收起侧栏" },
-  en: { title: "Products", frame: "Product", expand: "Expand sidebar", collapse: "Collapse sidebar" }
+  zh: { title: "产品", frame: "产品", expand: "展开侧栏", collapse: "收起侧栏", admin: "管理后台", boards: "产品看板" },
+  en: { title: "Products", frame: "Product", expand: "Expand sidebar", collapse: "Collapse sidebar", admin: "Admin", boards: "Boards" }
 };
-const ICONS = {
-  news: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/><path d="M8 12h8M8 16h5"/></svg>',
-  "shop-intel": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M16.5 4.5 19 3l-.5 3"/><path d="M7.5 4.5 5 3l.5 3"/></svg>'
-};
-const GENERIC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="7"/></svg>';
 
 function iconSvg(name) {
-  return ICONS[name] || GENERIC_ICON;
+  if (window.OHShared && typeof window.OHShared.iconHtml === "function") {
+    return window.OHShared.iconHtml(name);
+  }
+  return "";
 }
 function stored(key, allowed) {
   try {
@@ -122,9 +132,21 @@ function desktopCollapsed() {
 }
 let overlayOpen = false;
 let activeProduct = null;
+let adminOpen = false;
+let adminProductId = "";
 function applyDocumentTitle() {
-  const name = activeProduct && String(activeProduct.name || "").trim();
+  if (adminOpen) {
+    document.title = "OHarness - " + pack().admin;
+    return;
+  }
+  const name = productLabel(activeProduct);
   document.title = name ? "OHarness - " + name : "OHarness";
+}
+function productLabel(product) {
+  if (!product) return "";
+  const locale = readLocale();
+  const names = product.names && typeof product.names === "object" ? product.names : {};
+  return String(names[locale] || product.name || "").trim();
 }
 function pack() {
   return COPY[readLocale()] || COPY.zh;
@@ -139,34 +161,76 @@ function applyLocale() {
   document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
   applyDocumentTitle();
   const frame = document.getElementById("product-frame");
-  if (frame && !frame.getAttribute("data-product")) frame.title = "OHarness";
+  if (frame && !frame.getAttribute("data-product") && !adminOpen) frame.title = "OHarness";
+  if (frame && activeProduct && !adminOpen) frame.title = productLabel(activeProduct);
   const toggle = document.getElementById("platform-expand");
   const shell = document.getElementById("shell");
-  if (!toggle || !shell) return;
+  const admin = document.getElementById("platform-admin");
+  if (admin) {
+    admin.title = text.admin;
+    admin.setAttribute("aria-label", text.admin);
+    const label = admin.querySelector("span");
+    if (label) label.textContent = text.admin;
+  }
+  const group = document.getElementById("platform-group");
+  if (group) group.textContent = text.boards;
+  document.querySelectorAll(".platform-board").forEach(button => {
+    const product = productById(button.dataset.id);
+    const name = productLabel(product);
+    button.title = name;
+    button.setAttribute("aria-label", name);
+    const label = button.querySelector("span");
+    if (label) label.textContent = name;
+  });
+  if (!toggle || !shell) {
+    syncRailWidth();
+    return;
+  }
   const label = shell.classList.contains("is-rail-collapsed") ? text.expand : text.collapse;
   toggle.title = label;
   toggle.setAttribute("aria-label", label);
+  syncRailWidth();
 }
 function measureRailWidth() {
+  const rail = document.getElementById("platform-rail");
+  const boards = document.getElementById("platform-boards");
+  const sample = document.querySelector(".platform-board, .platform-admin");
+  const railStyle = rail ? getComputedStyle(rail) : null;
+  const boardStyle = boards ? getComputedStyle(boards) : null;
+  const btnStyle = sample ? getComputedStyle(sample) : null;
+  const chrome =
+    (railStyle ? parseFloat(railStyle.paddingLeft) + parseFloat(railStyle.paddingRight) : 16) +
+    (boardStyle ? parseFloat(boardStyle.paddingLeft) + parseFloat(boardStyle.paddingRight) : 4) +
+    (btnStyle ? parseFloat(btnStyle.paddingLeft) + parseFloat(btnStyle.paddingRight) : 20) +
+    (btnStyle ? parseFloat(btnStyle.gap) || 8 : 8) +
+    18 +
+    8;
   let nameWidth = 0;
-  document.querySelectorAll(".platform-board span").forEach(span => {
+  document.querySelectorAll(".platform-board span, .platform-admin span").forEach(span => {
     nameWidth = Math.max(nameWidth, span.scrollWidth);
   });
-  return Math.max(nameWidth + 42, 52);
+  const collapsed = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oh-rail-collapsed-w")) || 56;
+  return Math.max(Math.ceil(nameWidth + chrome), collapsed);
+}
+function capRailForSubtitle(width) {
+  if (window.innerWidth >= 1024) {
+    return Math.min(width, Math.max(56, window.innerWidth - 924));
+  }
+  return width;
 }
 function syncRailWidth() {
   const shell = document.getElementById("shell");
   const width = measureRailWidth() + "px";
   if (shell.classList.contains("is-rail-overlay")) {
     shell.style.setProperty("--overlay-width", width);
-    shell.style.setProperty("--rail-width", "52px");
+    shell.style.setProperty("--rail-width", getComputedStyle(document.documentElement).getPropertyValue("--oh-rail-collapsed-w").trim() || "56px");
     return;
   }
   if (shell.classList.contains("is-rail-collapsed") || shell.classList.contains("is-narrow")) {
-    shell.style.setProperty("--rail-width", "52px");
+    shell.style.setProperty("--rail-width", getComputedStyle(document.documentElement).getPropertyValue("--oh-rail-collapsed-w").trim() || "56px");
     return;
   }
-  shell.style.setProperty("--rail-width", width);
+  shell.style.setProperty("--rail-width", capRailForSubtitle(measureRailWidth()) + "px");
 }
 function focusRail() {
   const first = document.querySelector("#platform-rail button");
@@ -206,17 +270,68 @@ function closeOverlay() {
   layoutRail();
   document.getElementById("platform-expand").focus();
 }
-function showProduct(product) {
+function writeHash(next) {
+  const current = location.hash.replace(/^#/, "");
+  if (current === next) return;
+  location.hash = next;
+}
+function productById(id) {
+  return PRODUCTS.find(item => item.id === id) || null;
+}
+function showProduct(product, updateHash) {
+  adminOpen = false;
+  adminProductId = "";
   activeProduct = product;
   applyDocumentTitle();
   const frame = document.getElementById("product-frame");
-  frame.title = product.name;
+  frame.title = productLabel(product);
   frame.setAttribute("data-product", product.id);
-  frame.src = "../products/" + product.dir + "/" + product.entry;
+  frame.removeAttribute("data-admin");
+  let src = PRODUCTS_BASE + "/" + product.dir + "/" + product.entry;
+  const port = RUNTIME_PORTS && RUNTIME_PORTS[product.id];
+  if (port) src += (src.indexOf("?") === -1 ? "?" : "&") + "port=" + encodeURIComponent(port);
+  frame.src = src;
   document.querySelectorAll(".platform-board").forEach(button => {
     button.classList.toggle("on", button.dataset.id === product.id);
   });
+  document.getElementById("platform-admin").classList.remove("on");
+  if (updateHash !== false) writeHash("/p/" + product.id);
   if (overlayOpen) closeOverlay();
+}
+function showAdmin(productId, updateHash) {
+  adminOpen = true;
+  adminProductId = productId || "";
+  activeProduct = productId ? productById(productId) : activeProduct;
+  applyDocumentTitle();
+  const frame = document.getElementById("product-frame");
+  frame.title = pack().admin;
+  frame.removeAttribute("data-product");
+  frame.setAttribute("data-admin", adminProductId || "1");
+  frame.src = adminProductId ? ADMIN_HREF + "?id=" + encodeURIComponent(adminProductId) : ADMIN_HREF;
+  document.querySelectorAll(".platform-board").forEach(button => button.classList.remove("on"));
+  document.getElementById("platform-admin").classList.add("on");
+  if (updateHash !== false) writeHash(adminProductId ? "/admin/" + adminProductId : "/admin");
+  if (overlayOpen) closeOverlay();
+}
+function applyHash() {
+  const raw = (location.hash || "").replace(/^#/, "");
+  if (!raw) {
+    if (PRODUCTS.length) showProduct(PRODUCTS[0], true);
+    return;
+  }
+  const parts = raw.split("/").filter(Boolean);
+  if (parts[0] === "admin") {
+    showAdmin(parts[1] || "", false);
+    return;
+  }
+  if (parts[0] === "p" && parts[1]) {
+    const found = productById(parts[1]);
+    if (found) {
+      showProduct(found, false);
+      return;
+    }
+  }
+  if (PRODUCTS.length) showProduct(PRODUCTS[0], true);
 }
 function drawRail() {
   const nav = document.getElementById("platform-boards");
@@ -226,16 +341,24 @@ function drawRail() {
     button.type = "button";
     button.className = "platform-board";
     button.dataset.id = product.id;
-    button.setAttribute("aria-label", product.name);
-    button.title = product.name;
+    const name = productLabel(product);
+    button.setAttribute("aria-label", name);
+    button.title = name;
     button.insertAdjacentHTML("beforeend", iconSvg(product.icon));
     const label = document.createElement("span");
-    label.textContent = product.name;
+    label.textContent = name;
     button.append(label);
-    button.onclick = () => showProduct(product);
+    button.onclick = () => showProduct(product, true);
     nav.appendChild(button);
   });
-  if (PRODUCTS.length) showProduct(PRODUCTS[0]);
+  const admin = document.getElementById("platform-admin");
+  admin.replaceChildren();
+  admin.insertAdjacentHTML("beforeend", iconSvg("admin"));
+  const adminLabel = document.createElement("span");
+  adminLabel.textContent = pack().admin;
+  admin.append(adminLabel);
+  admin.onclick = () => showAdmin("", true);
+  applyHash();
 }
 function preferenceMessage(key, value) {
   return { source: PREF_SOURCE, key: key, value: value };
@@ -265,9 +388,15 @@ function applyPreference(key, value, persist) {
 }
 applyTheme(readTheme());
 applyLocale();
-document.getElementById("product-frame").addEventListener("load", pushStoredPreferences);
+document.getElementById("product-frame").addEventListener("load", () => {
+  pushStoredPreferences();
+  [200, 600, 1200].forEach((delay) => setTimeout(pushStoredPreferences, delay));
+});
 drawRail();
 layoutRail();
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => layoutRail()).catch(() => {});
+}
 document.getElementById("platform-expand").onclick = () => {
   if (isNarrow()) {
     overlayOpen = !overlayOpen;
@@ -311,9 +440,33 @@ window.addEventListener("message", event => {
   const frame = document.getElementById("product-frame");
   if (!frame || event.source !== frame.contentWindow) return;
   const data = event.data;
-  if (!data || data.source !== PREF_SOURCE) return;
-  applyPreference(data.key, data.value, true);
+  if (!data) return;
+  if (data.source === PREF_SOURCE) {
+    applyPreference(data.key, data.value, true);
+    pushStoredPreferences();
+    return;
+  }
+  if (data.source === NAV_ADMIN) {
+    showAdmin(data.productId || "", true);
+    return;
+  }
+  if (data.source === NAV_PRODUCT && data.productId) {
+    const found = productById(data.productId);
+    if (found) showProduct(found, true);
+    return;
+  }
+  if (data.source === ADMIN_ROUTE) {
+    const nextId = data.productId || "";
+    adminProductId = nextId;
+    frame.setAttribute("data-admin", adminProductId || "1");
+    const next = nextId ? "/admin/" + nextId : "/admin";
+    const current = (location.hash || "").replace(/^#/, "");
+    if (current !== next) {
+      history.replaceState(null, "", "#" + next);
+    }
+  }
 });
+window.addEventListener("hashchange", applyHash);
 window.addEventListener("storage", event => {
   if (event.key === "platform-theme" || event.key === "news-board-theme") applyTheme(readTheme());
   if (event.key === "platform-locale" || event.key === "news-board-ui-lang") applyLocale();

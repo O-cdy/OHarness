@@ -2,7 +2,9 @@
 
 本目录是产品可以引用的定义。给人看的条款在 `docs/specs/product-mount.md`，这里不重写那些条款。
 
-一条产品记录只有六个字段：`id`、`name`、`icon`、`enabled`、`entry`、`version`。定义见 `product.schema.json`。`example.json` 只证明记录的形状，不参与挂载，底座也不靠它查找产品。可打开的起步样例不在本目录。
+一条产品记录必须有六个字段：`id`、`name`、`icon`、`enabled`、`entry`、`version`。还可以有可选字段 `subtitle`、`admin_entry`、`order`、`names`。`names.zh` 和 `names.en` 缺省时回落到 `name`。定义见 `product.schema.json`。`additionalProperties` 仍为 false。`example.json` 只证明记录的形状，不参与挂载，底座也不靠它查找产品。可打开的起步样例不在本目录。
+
+本机端口不进产品登记。活文件约定为 `.oharness/runtime.json`，形状见 `runtime.schema.json`，示例见 `runtime.example.json`。条款见 `docs/specs/runtime.md`。
 
 活记录放在每个产品自己的项目根，文件名是 `product.json`。底座扫描 `products/` 的直接子目录，读到 `id` 后把该目录当作产品项目根。
 

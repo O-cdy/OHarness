@@ -11,8 +11,6 @@ PAGE_FORBIDDEN = (
     "platform-rail",
     'class="rail"',
     "class='rail'",
-    "platform-theme",
-    "platform-locale",
 )
 LOAD_TAG = re.compile(
     r"<(script|link|img|source|iframe)\b([^>]*)>",
@@ -48,6 +46,22 @@ def network_loads(text):
     return found
 
 
+def check_page(path):
+    page = path.read_text(encoding="utf-8")
+    for token in PAGE_FORBIDDEN:
+        if token in page:
+            fail(path.name + " contains " + token)
+    loads = network_loads(page)
+    if loads:
+        fail(path.name + " loads from the network: " + loads[0])
+    if "oh-shared.iife.js" not in page or "oh-shared.css" not in page:
+        fail(path.name + " does not mount the static shared assets")
+    if path.name == "index.html" and "platform-locale" not in page:
+        fail("index.html should read platform-locale")
+    if path.name == "export.html" and 'mode: "export"' not in page:
+        fail("export.html is missing mode export")
+
+
 def main():
     for index, (sample, blocked) in enumerate(CASES, start=1):
         loads = network_loads(sample)
@@ -74,13 +88,14 @@ def main():
         fail("entry escapes the sample root")
     if not entry_path.is_file():
         fail("entry file is missing")
-    page = entry_path.read_text(encoding="utf-8")
-    for token in PAGE_FORBIDDEN:
-        if token in page:
-            fail("page contains " + token)
-    loads = network_loads(page)
-    if loads:
-        fail("page loads from the network: " + loads[0])
+    for name in ("index.html", "export.html"):
+        page = ROOT / name
+        if not page.is_file():
+            fail(name + " is missing")
+        check_page(page)
+    for rel in ("vendor/oh/oh-shared.iife.js", "vendor/oh/oh-shared.css"):
+        if not (ROOT / rel).is_file():
+            fail("missing " + rel)
     print("sample ok")
 
 
